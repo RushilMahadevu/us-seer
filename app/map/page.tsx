@@ -472,9 +472,6 @@ function USSEERMapDashboard() {
 
   return (
     <div className="flex flex-col h-[100dvh] w-full bg-background text-foreground p-3.5 sm:p-5 gap-3.5 sm:gap-4 overflow-hidden pt-4 sm:pt-6 pb-4 sm:pb-5 relative">
-      {/* Smooth Loading & Resetting Overlay */}
-      <AppLoadingScreen isLoading={isLoading} isResetting={isResetting} />
-
       {/* Top Navigation & Control Header */}
       <Header
         mapMetric={mapMetric}
@@ -496,7 +493,8 @@ function USSEERMapDashboard() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 min-h-0 flex flex-col overflow-hidden relative">
+      <main className="flex-1 min-h-0 flex flex-col overflow-hidden relative" aria-busy={isLoading || isResetting}>
+        <AppLoadingScreen isLoading={isLoading} isResetting={isResetting} />
         <AnimatePresence mode="wait">
           {activeView === "map" && (
             <motion.div

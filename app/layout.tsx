@@ -20,7 +20,11 @@ const fontMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "US-SEER | US Spatial Environmental Exposure & Respiratory Risk Index",
+  title: "US-SEER | Air quality and lung health by county",
+  icons: {
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/favicon.ico", sizes: "any" }],
+    apple: "/apple-touch-icon.png",
+  },
   description:
     "National spatial epidemiology platform mapping ambient air quality, toxic industrial releases, CDC respiratory mortality, and demographic vulnerability across all 3,142 U.S. counties.",
 };

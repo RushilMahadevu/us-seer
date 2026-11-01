@@ -1,96 +1,47 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { HeartPulse, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 interface AppLoadingScreenProps {
   isLoading: boolean;
   isResetting?: boolean;
 }
 
-export default function AppLoadingScreen({
-  isLoading,
-  isResetting = false,
-}: AppLoadingScreenProps) {
-  const [visible, setVisible] = useState(true);
-  const [fading, setFading] = useState(false);
-  const [progress, setProgress] = useState(0);
-
+export default function AppLoadingScreen({ isLoading, isResetting = false }: AppLoadingScreenProps) {
   const active = isLoading || isResetting;
+  const [visible, setVisible] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    if (active) {
-      setVisible(true);
-      setFading(false);
-      setProgress(15);
-
-      const interval = setInterval(() => {
-        setProgress((prev) => {
-          if (prev >= 90) {
-            clearInterval(interval);
-            return 90;
-          }
-          return prev + Math.floor(Math.random() * 15 + 10);
-        });
-      }, 120);
-
-      return () => clearInterval(interval);
-    } else {
-      setProgress(100);
-
-      const fadeTimeout = setTimeout(() => {
-        setFading(true);
-      }, 200);
-
-      const hideTimeout = setTimeout(() => {
-        setVisible(false);
-      }, 600);
-
-      return () => {
-        clearTimeout(fadeTimeout);
-        clearTimeout(hideTimeout);
-      };
+    // Cached data usually arrives immediately. Avoid flashing a loading screen.
+    if (!active) {
+      setVisible(false);
+      return;
     }
+    const timer = window.setTimeout(() => setVisible(true), 180);
+    return () => window.clearTimeout(timer);
   }, [active]);
 
-  if (!visible) return null;
-
   return (
-    <div
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center p-4 bg-background/85 backdrop-blur-lg transition-all duration-500 ease-out select-none ${
-        fading ? "opacity-0 scale-98 pointer-events-none" : "opacity-100 scale-100"
-      }`}
-    >
-      {/* Subtle ambient central glow */}
-      <div className="absolute w-64 h-64 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
-
-      {/* Minimal Loader Card */}
-      <div className="relative z-10 flex flex-col items-center gap-3 max-w-xs w-full text-center">
-        
-        {/* Sleek icon */}
-        <div className="w-12 h-12 rounded-2xl bg-card border border-border/80 shadow-md flex items-center justify-center relative">
-          <HeartPulse className="w-6 h-6 text-primary animate-pulse" />
-        </div>
-
-        {/* Minimal text */}
-        <div className="space-y-0.5">
-          <h2 className="text-sm font-bold tracking-tight text-foreground">US-SEER</h2>
-          <div className="text-[11px] text-muted-foreground font-medium flex items-center justify-center gap-1.5">
-            <Loader2 className="w-3 h-3 text-primary animate-spin" />
-            <span>{isResetting ? "Resetting state..." : "Loading spatial data..."}</span>
-            <span className="font-mono font-bold text-primary text-[11px] ml-0.5">{progress}%</span>
+    <AnimatePresence>
+      {active && visible && (
+        <motion.div
+          key="map-loading"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.15 }}
+          className="absolute inset-0 z-40 flex items-center justify-center bg-background"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="h-4 w-4 rounded-full border border-primary/20 border-t-primary motion-safe:animate-spin" aria-hidden="true" />
+            <span>{isResetting ? "Resetting the map…" : "Opening the map…"}</span>
           </div>
-        </div>
-
-        {/* Minimal Progress Bar */}
-        <div className="w-48 h-1 bg-muted rounded-full overflow-hidden mt-1 border border-border/40">
-          <div
-            className="h-full bg-primary transition-all duration-300 ease-out rounded-full"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-
-      </div>
-    </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

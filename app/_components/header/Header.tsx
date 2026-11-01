@@ -7,10 +7,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { MapMetric } from "@/app/_components/map/MapContainer";
 import { useSimpleMode } from "@/app/_lib/simple-mode-context";
 import {
+  HeartPulse,
   Sun,
   Moon,
   Stethoscope,
-  HeartPulse,
   Map,
   CirclePile,
   Scale,
@@ -97,16 +97,13 @@ export default function Header({
   };
 
   // Dark mode fallback state
-  const [internalDarkMode, setInternalDarkMode] = useState(() => {
-    if (typeof window !== "undefined") {
-      try {
-        return localStorage.getItem("theme") !== "light";
-      } catch {
-        return true;
-      }
+  const [internalDarkMode, setInternalDarkMode] = useState(true);
+
+  useEffect(() => {
+    if (isDarkMode === undefined) {
+      setInternalDarkMode(document.documentElement.classList.contains("dark"));
     }
-    return true;
-  });
+  }, [isDarkMode]);
 
   const effectiveDarkMode = isDarkMode !== undefined ? isDarkMode : internalDarkMode;
   const handleToggleDarkMode = () => {
@@ -297,31 +294,19 @@ export default function Header({
           }`}
         style={{ willChange: "transform, opacity, height, margin" }}
       >
-        <header className="relative flex items-center justify-between gap-3 px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl border border-border/90 bg-card/95 backdrop-blur-xl shadow-xs">
+        <header className="relative flex min-[850px]:grid min-[850px]:grid-cols-[1fr_auto_1fr] items-center justify-between gap-3 px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl border border-border/90 bg-card/95 backdrop-blur-xl shadow-xs">
           {/* Brand */}
           <Link
             href="/"
+            aria-label="US-SEER home"
             className="flex items-center gap-2.5 shrink-0 group transition-opacity hover:opacity-95"
           >
-            <div className="relative h-8 w-8 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0 group-hover:bg-primary/20 group-hover:border-primary/40 transition-all shadow-2xs">
-              <HeartPulse className="h-4 w-4 text-primary transition-transform group-hover:scale-110 duration-200" />
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
-                US-SEER
-              </span>
-              <div className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground px-1.5 py-0.5 rounded bg-muted/80 border border-border/60">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
-                </span>
-                <span>v1.2</span>
-              </div>
-            </div>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10"><HeartPulse className="h-[18px] w-[18px] text-primary" strokeWidth={1.8} aria-hidden="true" /></span>
+            <span className="text-sm font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">US-SEER</span>
           </Link>
 
           {/* Center: View Switcher */}
-          <nav className="hidden md:flex items-center p-0.5 bg-muted/60 dark:bg-muted/40 border border-border/80 rounded-xl gap-0.5 shadow-2xs">
+          <nav aria-label="Main navigation" className="hidden md:flex items-center p-0.5 bg-muted/60 dark:bg-muted/40 border border-border/80 rounded-xl gap-0.5 shadow-2xs">
             {views.map(({ id, label, Icon }) => {
               const isActive = currentView === id;
               return (
@@ -350,8 +335,11 @@ export default function Header({
           </nav>
 
           {/* Right Tools */}
-          <div className="hidden md:flex items-center gap-1.5 shrink-0" ref={menuRef}>
-            {/* Quick Tour Button - Elevated to pop out */}
+          <div className="hidden md:flex items-center justify-self-end gap-1.5 shrink-0" ref={menuRef}>
+            {currentView === "home" ? (
+              <button onClick={handleSearch} aria-label="Search counties" className="cursor-pointer h-8 w-8 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent"><Search className="h-4 w-4" /></button>
+            ) : <>
+            {/* App tools */}
             <button
               onClick={handleTour}
               title="Start guided platform tour"
@@ -518,6 +506,8 @@ export default function Header({
 
             <div className="w-px h-4 bg-border/80 mx-0.5" />
 
+            </>}
+
             {/* Sidebar Toggle in Header (on map only) */}
             {onToggleSidebar && currentView === "map" && (
               <button
@@ -599,6 +589,7 @@ export default function Header({
                   })}
                 </div>
 
+                {currentView !== "home" && <>
                 {/* Mobile Title */}
                 <div className="flex items-center gap-1.5 px-1 pt-1 text-[11px] font-bold text-foreground">
                   <Settings className="w-3.5 h-3.5 text-primary" />
@@ -701,6 +692,7 @@ export default function Header({
                     </span>
                   </div>
                 </div>
+                </>}
               </div>
             </>
           )}

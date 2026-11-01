@@ -1,11 +1,15 @@
 "use client";
 
 import React from "react";
+import { usePathname } from "next/navigation";
 import { useSimpleMode } from "@/app/_lib/simple-mode-context";
 import { SquaresSubtract } from "lucide-react";
 
 export default function FloatingSimplifyButton() {
   const { isSimpleMode, toggleSimpleMode } = useSimpleMode();
+  const pathname = usePathname();
+
+  if (pathname === "/") return null;
 
   return (
     <button

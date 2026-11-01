@@ -1,7 +1,7 @@
 import { CountyDataMap } from './types';
 
 // TopoJSON URLs for US counties & states
-export const GEO_URL = "https://cdn.jsdelivr.net/npm/us-atlas@3/counties-10m.json";
+export const GEO_URL = "/data/counties-10m.json";
 export const STATES_GEO_URL = "https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json";
 
 let cachedCountyData: CountyDataMap | null = null;
