@@ -164,6 +164,7 @@ function formatMetricValue(val: number | undefined, metric: MapMetric): string {
 const DEFAULT_CENTER: [number, number] = [-96, 38];
 const INITIAL_CENTER: [number, number] = [DEFAULT_CENTER[0] - 3, DEFAULT_CENTER[1] - 0.5];
 const INITIAL_ZOOM = 0.9;
+const COUNTY_HOVER_DELAY_MS = 100;
 
 function isSafeUsCenter(coords: any): coords is [number, number] {
   if (!Array.isArray(coords) || coords.length !== 2) return false;
@@ -198,15 +199,40 @@ const MapContainer = ({
     return selectedYear ? getCountyDataForYear(data, selectedYear) : data;
   }, [data, selectedYear]);
 
-  const [tooltipData, setTooltipData] = useState<{ name: string; valStr: string; color: string; fips: string } | null>(null);
+  const [hoveredCounty, setHoveredCounty] = useState<{ name: string; fips: string; x: number; y: number } | null>(null);
+  const countyHoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasCountyHover = useRef(false);
+  const tooltipPosition = useRef({ x: 0, y: 0 });
   const tooltipRef = useRef<HTMLDivElement>(null);
 
-  const updateTooltipPos = (x: number, y: number) => {
+  const cancelCountyHoverTimer = useCallback(() => {
+    if (countyHoverTimer.current !== null) {
+      clearTimeout(countyHoverTimer.current);
+      countyHoverTimer.current = null;
+    }
+  }, []);
+
+  useEffect(() => cancelCountyHoverTimer, [cancelCountyHoverTimer]);
+
+  const clearCountyHover = useCallback(() => {
+    cancelCountyHoverTimer();
+    if (hasCountyHover.current) {
+      hasCountyHover.current = false;
+      setHoveredCounty(null);
+    }
+  }, [cancelCountyHoverTimer]);
+
+  const updateTooltipPosition = (event: React.PointerEvent<SVGElement>) => {
+    const x = event.clientX + 14;
+    const y = event.clientY + 14;
+    tooltipPosition.current.x = x;
+    tooltipPosition.current.y = y;
     if (tooltipRef.current) {
-      tooltipRef.current.style.left = `${x + 14}px`;
-      tooltipRef.current.style.top = `${y + 14}px`;
+      tooltipRef.current.style.left = `${x}px`;
+      tooltipRef.current.style.top = `${y}px`;
     }
   };
+
   const [lastClickedCoords, setLastClickedCoords] = useState<{ coordinates: [number, number]; label: string } | null>(null);
   const [position, setPosition] = useState<{ coordinates: [number, number]; zoom: number }>({
     coordinates: INITIAL_CENTER,
@@ -216,13 +242,14 @@ const MapContainer = ({
 
   const animateToPosition = useCallback(
     (targetCoords: [number, number], targetZoom: number, _duration?: number) => {
+      clearCountyHover();
       setIsDragging(false);
       setPosition({
         coordinates: targetCoords,
         zoom: targetZoom,
       });
     },
-    []
+    [clearCountyHover]
   );
 
   const [isLegendExpanded, setIsLegendExpanded] = useState(false);
@@ -432,7 +459,19 @@ const MapContainer = ({
   }, [selectedFips, autoZoomOnClick, animateToPosition, data]);
 
   const config = METRIC_CONFIG[metric];
-  const colorScale = scaleQuantize<string>().domain(config.domain).range(config.range);
+  const colorScale = useMemo(() => scaleQuantize<string>().domain(config.domain).range(config.range), [config]);
+  const hoveredValue = hoveredCounty ? effectiveData[hoveredCounty.fips]?.[metric] : undefined;
+
+  const scheduleCountyHover = (event: React.PointerEvent<SVGPathElement>, fips: string, name: string) => {
+    if (!showTooltip || isDragging || event.pointerType === "touch" || event.buttons !== 0) return;
+    cancelCountyHoverTimer();
+    updateTooltipPosition(event);
+    countyHoverTimer.current = setTimeout(() => {
+      countyHoverTimer.current = null;
+      hasCountyHover.current = true;
+      setHoveredCounty({ fips, name, ...tooltipPosition.current });
+    }, COUNTY_HOVER_DELAY_MS);
+  };
 
   const safeCenter: [number, number] =
     position && isSafeUsCenter(position.coordinates)
@@ -472,6 +511,7 @@ const MapContainer = ({
     const onWheel = (e: WheelEvent) => {
       // Prevent browser pinch/page-level zooming
       e.preventDefault();
+      clearCountyHover();
       const zoomFactor = e.deltaY < 0 ? 1.15 : 0.87;
       setPosition((pos) => {
         const currentZoom = pos?.zoom || 1;
@@ -484,7 +524,7 @@ const MapContainer = ({
     return () => {
       el.removeEventListener("wheel", onWheel);
     };
-  }, []);
+  }, [clearCountyHover]);
 
   const getStateStrokeColor = () => {
     switch (stateBorderTone) {
@@ -1013,10 +1053,10 @@ const MapContainer = ({
                 <div className="flex items-center justify-between pt-2 border-t border-border/40">
                   <div className="flex flex-col">
                     <span className="text-[11px] font-semibold text-foreground">Hover Tooltip</span>
-                    <span className="text-[9px] text-muted-foreground">Display metric popover on mouse hover</span>
+                    <span className="text-[9px] text-muted-foreground">Show county details after a short hover</span>
                   </div>
                   <button
-                    onClick={() => setShowTooltip(!showTooltip)}
+                    onClick={() => { clearCountyHover(); setShowTooltip(!showTooltip); }}
                     className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${showTooltip ? "bg-primary" : "bg-muted-foreground/30"
                       }`}
                   >
@@ -1051,7 +1091,7 @@ const MapContainer = ({
       <div
         ref={mapContainerRef}
         className={`w-full h-full flex-1 relative bg-muted/20 select-none touch-pan-y ${isDragging ? "map-dragging" : ""}`}
-        onMouseDown={() => setIsDragging(true)}
+        onMouseDown={() => { clearCountyHover(); setIsDragging(true); }}
         onMouseUp={() => setIsDragging(false)}
         onTouchStart={() => setIsDragging(true)}
         onTouchEnd={() => setIsDragging(false)}
@@ -1061,6 +1101,7 @@ const MapContainer = ({
             center={safeCenter}
             zoom={safeZoom}
             onMoveStart={() => {
+              clearCountyHover();
               setIsDragging(true);
             }}
             onMoveEnd={(pos) => {
@@ -1077,7 +1118,9 @@ const MapContainer = ({
               }
             }}
           >
-            <g>
+            <g onPointerMove={event => {
+              if (countyHoverTimer.current !== null || tooltipRef.current) updateTooltipPosition(event);
+            }}>
               <Geographies geography={GEO_URL}>
                 {({ geographies }) =>
                   geographies.map((geo) => {
@@ -1108,81 +1151,49 @@ const MapContainer = ({
                           ? "rgba(255, 255, 255, 0.35)"
                           : "transparent";
 
-                    // For EJ hotspots, blend a warm amber tint over the choropleth fill
-                    const effectiveFill = isSelected
-                      ? selectedColor
-                      : isEJHotspot
-                        ? fill  // keep choropleth fill — the amber stroke provides distinction
-                        : fill;
+                    const selectCounty = () => {
+                      if (!fips) return;
+                      clearCountyHover();
+                      onSelectCounty(fips);
+
+                      try {
+                        const centroid = geoCentroid(geo);
+                        if (isSafeUsCenter(centroid)) {
+                          setLastClickedCoords({ coordinates: centroid, label: geo.properties.name });
+                          if (autoZoomOnClick) animateToPosition(centroid, 3.8, 650);
+                        }
+                      } catch (err) {
+                        console.error("Centroid error:", err);
+                      }
+                    };
 
                     return (
-                      <Geography
+                      <path
                         key={geo.rsmKey}
-                        geography={geo}
-                        fill={effectiveFill}
+                        d={geo.svgPath}
+                        className="rsm-geography cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
+                        tabIndex={0}
+                        role="button"
+                        aria-label={countyData?.County_Name ?? geo.properties.name}
+                        fill={isSelected ? selectedColor : fill}
                         stroke={countyStrokeColor}
                         strokeWidth={countyStrokeWidth}
-                        onMouseEnter={(e) => {
-                          if (showTooltip) {
-                            const displayVal = formatMetricValue(val, metric);
-                            const countyColor = fill && fill !== "var(--color-muted)" ? fill : "#94a3b8";
-                            setTooltipData((prev) => (prev?.fips === fips ? prev : { name: geo.properties.name, valStr: displayVal, color: countyColor, fips }));
-                            updateTooltipPos(e.clientX, e.clientY);
-                          }
-                        }}
-                        onMouseMove={(e) => {
-                          if (showTooltip) {
-                            updateTooltipPos(e.clientX, e.clientY);
-                          }
-                        }}
-                        onMouseLeave={() => {
-                          setTooltipData(null);
-                        }}
-                        onClick={() => {
-                          if (fips) {
-                            onSelectCounty(fips);
-                            if (showTooltip) {
-                              const displayVal = formatMetricValue(val, metric);
-                              const countyColor = fill && fill !== "var(--color-muted)" ? fill : "#94a3b8";
-                              setTooltipData({ name: geo.properties.name, valStr: displayVal, color: countyColor, fips });
-                            }
-
-                            try {
-                              const centroid = geoCentroid(geo);
-                              if (centroid && isSafeUsCenter(centroid as [number, number])) {
-                                setLastClickedCoords({
-                                  coordinates: centroid as [number, number],
-                                  label: geo.properties.name,
-                                });
-
-                                if (autoZoomOnClick) {
-                                  animateToPosition(centroid as [number, number], 3.8, 650);
-                                }
-                              }
-                            } catch (err) {
-                              console.error("Centroid error:", err);
-                            }
+                        onPointerEnter={event => scheduleCountyHover(event, fips, geo.properties.name)}
+                        onPointerLeave={clearCountyHover}
+                        onPointerCancel={clearCountyHover}
+                        onClick={selectCounty}
+                        onKeyDown={event => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            selectCounty();
                           }
                         }}
                         style={{
-                          default: {
-                            outline: "none",
-                            transition: "fill 0.15s ease, filter 0.15s ease",
-                            filter: isSelected && selectedGlow
-                              ? `drop-shadow(0 0 4px ${selectedColor})`
-                              : isEJHotspot
-                                ? "drop-shadow(0 0 3px rgba(245, 158, 11, 0.6))"
-                                : undefined,
-                          },
-                          hover: {
-                            fill: isSelected ? selectedColor : undefined,
-                            filter: isSelected
-                              ? `brightness(1.15) ${selectedGlow ? `drop-shadow(0 0 6px ${selectedColor})` : ""}`
-                              : "brightness(1.1)",
-                            outline: "none",
-                            cursor: "pointer",
-                          },
-                          pressed: { outline: "none" },
+                          filter: isSelected && selectedGlow
+                            ? `drop-shadow(0 0 4px ${selectedColor})`
+                            : isEJHotspot
+                              ? "drop-shadow(0 0 3px rgba(245, 158, 11, 0.6))"
+                              : undefined,
                         }}
                       />
                     );
@@ -1377,22 +1388,23 @@ const MapContainer = ({
       )}
 
       {/* Cursor-Following Hover Tooltip */}
-      {showTooltip && tooltipData && (
+      {showTooltip && hoveredCounty && (
         <div
           ref={tooltipRef}
+          role="tooltip"
           className="fixed z-50 pointer-events-none px-2.5 py-1 bg-background/95 backdrop-blur-md rounded-xl border border-border shadow-lg text-xs flex items-center gap-2 whitespace-nowrap animate-in fade-in-50 duration-75"
           style={{
-            left: "-9999px",
-            top: "-9999px",
+            left: hoveredCounty.x,
+            top: hoveredCounty.y,
           }}
         >
           <span
             className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs border border-black/20"
-            style={{ backgroundColor: tooltipData.color }}
+            style={{ backgroundColor: hoveredValue != null ? colorScale(hoveredValue) : "#94a3b8" }}
           />
-          <span className="font-semibold text-foreground">{tooltipData.name}</span>
+          <span className="font-semibold text-foreground">{hoveredCounty.name}</span>
           <span className="text-muted-foreground/60">•</span>
-          <span className="font-bold text-foreground">{tooltipData.valStr}</span>
+          <span className="font-bold text-foreground">{formatMetricValue(hoveredValue, metric)}</span>
         </div>
       )}
 

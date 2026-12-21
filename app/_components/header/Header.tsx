@@ -297,8 +297,8 @@ export default function Header({
         <header className="relative flex min-[850px]:grid min-[850px]:grid-cols-[1fr_auto_1fr] items-center justify-between gap-3 px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl border border-border/90 bg-card/95 backdrop-blur-xl shadow-xs">
           {/* Brand */}
           <Link
-            href="/"
-            aria-label="US-SEER home"
+            href="/map"
+            aria-label="US-SEER map"
             className="flex items-center gap-2.5 shrink-0 group transition-opacity hover:opacity-95"
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10"><HeartPulse className="h-[18px] w-[18px] text-primary" strokeWidth={1.8} aria-hidden="true" /></span>
@@ -553,6 +553,7 @@ export default function Header({
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="cursor-pointer h-8 w-8 rounded-lg border border-border flex items-center justify-center text-foreground hover:bg-accent"
               aria-label="Toggle navigation"
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
