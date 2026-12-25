@@ -1,5 +1,9 @@
+import { motion } from "motion/react";
 import { useId, useState } from "react";
-import { Search as Icon, X } from "lucide-react";
+import { ArrowBendDownLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowBendDownLeft";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { MapPinIcon } from "@phosphor-icons/react/dist/csr/MapPin";
+import { XIcon } from "@phosphor-icons/react/dist/csr/X";
 import { useData } from "./data";
 
 type City = [string, string, string];
@@ -74,7 +78,7 @@ export default function Search({
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
-      <Icon size={17} aria-hidden />
+      <MagnifyingGlassIcon size={17} aria-hidden />
       <input
         type="text"
         role="combobox"
@@ -118,11 +122,19 @@ export default function Search({
             setOpen(false);
           }}
         >
-          <X size={15} />
+          <XIcon size={15} />
         </button>
       )}
       {open && !!query && (
-        <div id={id} role="listbox" aria-label={label} className="results">
+        <motion.div
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.15 }}
+          id={id}
+          role="listbox"
+          aria-label={label}
+          className="results"
+        >
           {results.map((item, i) => (
             <button
               role="option"
@@ -132,8 +144,17 @@ export default function Search({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => select(item.id)}
             >
-              {item.label}
-              <small>{item.id}</small>
+              <MapPinIcon weight="duotone" size={15} />
+              <span>
+                {item.label.split(" · ")[0]}
+                <small>
+                  {item.label.includes(" · ")
+                    ? item.label.split(" · ")[1] + " · "
+                    : ""}
+                  FIPS {item.id}
+                </small>
+              </span>
+              {i === active && <ArrowBendDownLeftIcon size={14} />}
             </button>
           ))}
           {!results.length && (
@@ -145,7 +166,7 @@ export default function Search({
                   : "No matching county. Try a five-digit FIPS code."}
             </p>
           )}
-        </div>
+        </motion.div>
       )}
     </div>
   );

@@ -11,6 +11,7 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 960 },
+    reducedMotion: "reduce",
   });
   const base = process.env.BASE_URL ?? "http://127.0.0.1:4145";
   let i = 0;
@@ -29,16 +30,17 @@ try {
         const bottom = document.createElement("div");
         bottom.id = "tourCaption";
         bottom.style.cssText =
-          "position:fixed;z-index:99;bottom:0;left:0;right:0;background:#0d3435;color:white;padding:24px 54px;display:flex;align-items:center;gap:38px;font-size:23px;font-weight:500;min-height:90px;box-shadow:0 -3px 15px #06272715";
+          "position:fixed;z-index:99;bottom:0;left:0;right:0;background:#1e1e1c;border-top:1px solid #50493e;color:white;padding:24px 54px;display:flex;align-items:center;gap:38px;font-size:23px;font-weight:500;min-height:90px;box-shadow:0 -3px 15px #06272715";
         const index = document.createElement("span");
         index.textContent = "US-SEER   /   " + String(i + 1).padStart(2, "0");
         index.style.cssText =
-          "font:18px monospace;white-space:pre;color:#9fdbcf";
+          "font:500 18px var(--mono);white-space:pre;color:#d6bd8a";
         bottom.append(index, document.createTextNode(caption));
         document.body.append(bottom);
       },
       { caption, i },
     );
+    await page.waitForTimeout(350);
     await page.screenshot({
       path: join(tmp, "tour" + i + ".png"),
       animations: "disabled",
@@ -58,7 +60,7 @@ try {
   await frame(
     "Which county has higher modeled PM₂.₅? The answer can depend on how we summarize the year.",
   );
-  await page.getByText("Explore the Nevada study").click();
+  await page.getByRole("link", { name: "Compare daily profiles" }).click();
   await page.locator("#summary-title").waitFor();
   await frame(
     "In 2020, Washoe had the higher annual mean. Every day contributes to that average.",
@@ -72,17 +74,18 @@ try {
     "The ten highest days account for 23.48% of Washoe’s annual sum, compared with 8.81% in Clark.",
     page.locator("#profiles-title"),
   );
+  await page.getByLabel("Daily estimate", { exact: true }).click();
   await page
-    .getByLabel("Daily estimate", { exact: true })
-    .selectOption("population");
+    .getByRole("option", { name: "Population weighted", exact: true })
+    .click();
   await page.getByText(/Five counties lack/).waitFor();
   await frame(
     "The reversal holds with population weighting. Five counties drop out because data are missing.",
   );
-  await page.getByLabel("Year", { exact: true }).selectOption("2021");
-  await page
-    .getByLabel("Daily estimate", { exact: true })
-    .selectOption("county");
+  await page.getByLabel("Year", { exact: true }).click();
+  await page.getByRole("option", { name: "2021", exact: true }).click();
+  await page.getByLabel("Daily estimate", { exact: true }).click();
+  await page.getByRole("option", { name: "County mean", exact: true }).click();
   await page.getByRole("heading", { name: /Washoe County.*median/ }).waitFor();
   await frame(
     "In 2021, the reversal disappears. This time Washoe also has the higher median.",

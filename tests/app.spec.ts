@@ -6,7 +6,8 @@ test("county selection transfers from atlas through compare and reload", async (
   await expect(page.getByRole("complementary")).toContainText("9.89");
   await page.locator('[data-fips="32003"]').dispatchEvent("click");
   await expect(page.getByRole("complementary")).toContainText("Clark County");
-  await page.getByLabel("Map layer", { exact: true }).selectOption("median");
+  await page.getByLabel("Map layer", { exact: true }).click();
+  await page.getByRole("option", { name: "Median day", exact: true }).click();
   await expect(page.getByRole("complementary")).toContainText("#1,439");
   await page.getByRole("link", { name: "Compare daily profiles" }).click();
   await expect(page).toHaveURL(/a=32003&b=32031/);
@@ -26,9 +27,8 @@ test("deferred city search, keyboard focus, and contextual geography", async ({
   await expect(page.getByRole("option", { name: /Reno, NV/ })).toBeVisible();
   await search.press("Enter");
   await expect(page.getByRole("complementary")).toContainText("Washoe County");
-  await page
-    .getByLabel("Map layer", { exact: true })
-    .selectOption("pctUninsured");
+  await page.getByLabel("Map layer", { exact: true }).click();
+  await page.getByRole("option", { name: "Uninsured", exact: true }).click();
   await expect(page.getByRole("complementary")).toContainText("10%");
   await search.fill("09110");
   await page.getByRole("option", { name: /09110/ }).click();
@@ -49,9 +49,11 @@ test("national sensitivity controls and monitor dates persist", async ({
   await expect(slider).toHaveAttribute("aria-valuetext", /Feb 29/);
   await slider.press("ArrowRight");
   await expect(page).toHaveURL(/monitorDay=2020-03-01/);
-  await page.getByLabel("Top group", { exact: true }).selectOption("5");
+  await page.getByLabel("Top group", { exact: true }).click();
+  await page.getByRole("option", { name: "Top 5%", exact: true }).click();
   await expect(page.locator(".stat")).toHaveText("60.78%");
-  await page.getByLabel("Year", { exact: true }).selectOption("2019");
+  await page.getByLabel("Year", { exact: true }).click();
+  await page.getByRole("option", { name: "2019", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Clark", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");

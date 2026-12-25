@@ -1,7 +1,21 @@
 import type { Release } from "./Lab";
 import { useData } from "./data";
 import { fmt, years } from "./core";
-import { Download } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AnimatedBackground } from "../motion-primitives/animated-background";
+import { InView } from "../motion-primitives/in-view";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
+import { BookOpenIcon } from "@phosphor-icons/react/dist/csr/BookOpen";
+import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
+import { DatabaseIcon } from "@phosphor-icons/react/dist/csr/Database";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/csr/DownloadSimple";
+import { HeartbeatIcon } from "@phosphor-icons/react/dist/csr/Heartbeat";
+import { MapTrifoldIcon } from "@phosphor-icons/react/dist/csr/MapTrifold";
+import { PulseIcon } from "@phosphor-icons/react/dist/csr/Pulse";
+import { RadioIcon } from "@phosphor-icons/react/dist/csr/Radio";
+import { StethoscopeIcon } from "@phosphor-icons/react/dist/csr/Stethoscope";
+import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
+import { WindIcon } from "@phosphor-icons/react/dist/csr/Wind";
 
 const files = [
   ["Analysis bundle", "/study/reproduce.zip"],
@@ -58,14 +72,78 @@ const sources = [
     "USDA nine-category rural–urban continuum. Codes are categories, with metropolitan counties in groups 1–3.",
   ],
 ];
+const icons = [
+  WindIcon,
+  RadioIcon,
+  PulseIcon,
+  HeartbeatIcon,
+  UsersIcon,
+  StethoscopeIcon,
+  MapTrifoldIcon,
+];
+const tabs = [
+  ["catalog", "Data sources", DatabaseIcon],
+  ["coverage", "Methods & coverage", BookOpenIcon],
+  ["downloads", "Downloads", DownloadSimpleIcon],
+] as const;
 export default function Sources() {
+  const [tab, setTab] = useState("catalog");
+  useEffect(() => {
+    function sync() {
+      setTab(
+        tabs.find(([key]) => location.hash === "#" + key)?.[0] ?? "catalog",
+      );
+    }
+    const frame = requestAnimationFrame(sync);
+    window.addEventListener("hashchange", sync);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", sync);
+    };
+  }, []);
+  const [filter, setFilter] = useState("");
+  const [copied, setCopied] = useState(false);
+  async function cite() {
+    const citation =
+      "Mahadevu, R. (2026). US-SEER: What does an annual average hide? (v1.0.0-rc.1) [Software]. https://github.com/RushilMahadevu/geospatial";
+    try {
+      await navigator.clipboard.writeText(citation);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.prompt("Copy software citation", citation);
+    }
+  }
+
   const { data, error } = useData<Release>("/study/release.json");
   if (error) return <p role="alert">{error}</p>;
   if (!data) return <div className="loading">Loading release manifest…</div>;
   const c = data.coverage;
   return (
     <div className="stack">
-      <section className="surface papersection">
+      <div
+        className="segments source-tabs surface"
+        role="group"
+        aria-label="Source sections"
+      >
+        <AnimatedBackground value={tab}>
+          {tabs.map(([id, label, Icon]) => (
+            <button
+              key={id}
+              data-id={id}
+              aria-pressed={tab === id}
+              onClick={() => {
+                setTab(id);
+                window.history.replaceState(null, "", "#" + id);
+              }}
+            >
+              <Icon weight={tab === id ? "duotone" : "regular"} size={15} />
+              {label}
+            </button>
+          ))}
+        </AnimatedBackground>
+      </div>
+      <section hidden={tab !== "coverage"} className="surface papersection">
         <div className="eyebrow">
           Release {data.version} / {data.source.accessed}
         </div>
@@ -145,27 +223,68 @@ export default function Sources() {
           </p>
         </details>
       </section>
-      <section className="surface papersection">
+      <section hidden={tab !== "downloads"} className="surface papersection">
         <div className="eyebrow">Reproducibility</div>
         <h2>Downloads</h2>
         <div className="downloads">
           {files.map(([text, url]) => (
             <a key={url} href={url} download>
               {text}
-              <Download size={15} />
+              <DownloadSimpleIcon size={15} />
             </a>
           ))}
         </div>
       </section>
-      <section className="surface papersection">
-        <div className="eyebrow">Source catalog</div>
-        <h2>Methods by source</h2>
-        {sources.map(([name, url, desc]) => (
-          <div className="source" key={url}>
-            <a href={url}>{name} ↗</a>
-            <p>{desc}</p>
-          </div>
-        ))}
+      <section hidden={tab !== "catalog"} className="stack">
+        <div className="source-heading lineup surface">
+          <h2>Source catalog</h2>
+          <button className="action" onClick={cite}>
+            <CopyIcon size={14} />
+            {copied ? "Copied" : "Copy citation"}
+          </button>
+          <input
+            type="search"
+            placeholder="Search sources…"
+            aria-label="Search data sources"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          />
+        </div>
+        <div className="source-grid">
+          {sources.map(([name, url, desc], i) => {
+            if (
+              ![name, desc]
+                .join(" ")
+                .toLowerCase()
+                .includes(filter.trim().toLowerCase())
+            )
+              return null;
+            const Icon = icons[i];
+            return (
+              <InView
+                key={url}
+                once
+                transition={{ duration: 0.22 }}
+                variants={{
+                  hidden: { opacity: 0, y: 5 },
+                  visible: { opacity: 1, y: 0 },
+                }}
+              >
+                <div className="surface source">
+                  <a href={url}>
+                    <Icon weight="duotone" size={18} />
+                    {name}
+                    <ArrowSquareOutIcon size={12} />
+                  </a>
+                  <p>{desc}</p>
+                </div>
+              </InView>
+            );
+          })}
+        </div>
+        <p className="no-results" role="status">
+          No matching datasets. Try a source name or measure.
+        </p>
         <p className="note">
           Centers for Disease Control and Prevention, National Environmental
           Public Health Tracking Network. Accessed {data.source.accessed}. The

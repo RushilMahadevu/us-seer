@@ -41,7 +41,8 @@ test("Nevada order reverses by median and both calendars follow one keyboard sel
   await expect(table.getByRole("button", { pressed: true })).toHaveText(
     "Feb 29",
   );
-  await page.getByLabel("Year", { exact: true }).selectOption("2021");
+  await page.getByLabel("Year", { exact: true }).click();
+  await page.getByRole("option", { name: "2021", exact: true }).click();
   await expect(date).toHaveValue("2021-02-28");
   await expect(summary).toContainText("Washoe County");
 });
@@ -54,7 +55,8 @@ test("matching uses the current cohort, weighting and mean tolerance", async ({
     name: "Counties with a similar mean",
   });
   await expect(peers).toContainText("3 matches");
-  await peers.getByRole("combobox").selectOption("0.05");
+  await peers.getByRole("combobox").click();
+  await page.getByRole("option", { name: "±0.05 µg/m³", exact: true }).click();
   await expect(page).toHaveURL(/tolerance=0.05/);
   await expect(peers.locator("tbody tr")).toHaveCount(1);
   await peers.getByRole("button", { name: /Compare with Madera/ }).click();
@@ -62,14 +64,16 @@ test("matching uses the current cohort, weighting and mean tolerance", async ({
   await expect(page.getByRole("heading", { level: 2 })).toContainText(
     "Madera County",
   );
+  await page.getByLabel("Daily estimate", { exact: true }).click();
   await page
-    .getByLabel("Daily estimate", { exact: true })
-    .selectOption("population");
+    .getByRole("option", { name: "Population weighted", exact: true })
+    .click();
   await expect(page).toHaveURL(/weight=population/);
   await expect(
     peers.getByRole("button", { name: /Compare with Madera/ }),
   ).toHaveCount(0);
-  await page.getByLabel("Peak days", { exact: true }).selectOption("5");
+  await page.getByLabel("Peak days", { exact: true }).click();
+  await page.getByRole("option", { name: "Top 5", exact: true }).click();
   const calendar = page.getByRole("group", { name: /Daily PM₂.₅ in Washoe/ });
   await expect(calendar.getByRole("button", { name: /peak day/ })).toHaveCount(
     5,

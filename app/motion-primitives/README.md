@@ -1,0 +1,1 @@
+Components adapted from [Motion Primitives](https://motion-primitives.com) by ibelick under the included MIT license. The originals are available at `https://motion-primitives.com/c/<component-name>.json`. This app uses local CSS and clsx, React 19 typings, native buttons for disclosure and controlled selection for navigation. Reduced motion follows the system setting.

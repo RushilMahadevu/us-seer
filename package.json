@@ -10,14 +10,17 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
-    "benchmark": "node scripts/benchmark.mjs"
+    "benchmark": "node scripts/benchmark.mjs",
+    "branding": "tsx scripts/branding.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/dm-sans": "^6.0.0",
-    "@fontsource-variable/newsreader": "^6.0.0",
+    "@phosphor-icons/react": "^2.1.10",
+    "@radix-ui/react-select": "^2.5.2",
+    "clsx": "^2.1.1",
     "d3-geo": "^3.1.2",
     "fflate": "^0.8.4",
-    "lucide-react": "^1.25.0",
+    "geist": "^1.10.0",
+    "motion": "^15.0.3",
     "next": "^16.2.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

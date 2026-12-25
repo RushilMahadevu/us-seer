@@ -1,17 +1,15 @@
 "use client";
 
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  Grid3X3,
-  Printer,
-  Table2,
-} from "lucide-react";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/csr/DownloadSimple";
+import { GridNineIcon } from "@phosphor-icons/react/dist/csr/GridNine";
+import { PrinterIcon } from "@phosphor-icons/react/dist/csr/Printer";
+import { TableIcon } from "@phosphor-icons/react/dist/csr/Table";
 import { pathFor, reducedMean, type StudyProps } from "./core";
 import {
   BUCKETS,
@@ -24,6 +22,8 @@ import {
   peakDays,
   type Days,
 } from "./compareData";
+import { Picker } from "./Picker";
+import { AnimatedBackground } from "../motion-primitives/animated-background";
 import s from "./Compare.module.css";
 
 type CalendarProps = {
@@ -182,30 +182,38 @@ function DailyProfiles({ spec, names, dailyA, dailyB, update }: StudyProps) {
     <section className={s.profiles} aria-labelledby="profiles-title">
       <div className={s.sectionHead}>
         <h3 id="profiles-title">Daily concentrations</h3>
-        <div className={s.switch} role="group" aria-label="Daily view">
-          <button
-            type="button"
-            aria-pressed={!table}
-            onClick={() => setTable(false)}
-          >
-            <Grid3X3 size={15} />
-            Calendars
-          </button>
-          <button
-            type="button"
-            aria-pressed={table}
-            onClick={() => {
-              setTable(true);
-              requestAnimationFrame(() =>
-                tableRows.current[selected]?.scrollIntoView({
-                  block: "nearest",
-                }),
-              );
-            }}
-          >
-            <Table2 size={15} />
-            Table
-          </button>
+        <div
+          className={s.switch + " segments"}
+          role="group"
+          aria-label="Daily view"
+        >
+          <AnimatedBackground value={table ? "table" : "calendar"}>
+            <button
+              type="button"
+              data-id="calendar"
+              aria-pressed={!table}
+              onClick={() => setTable(false)}
+            >
+              <GridNineIcon weight={!table ? "duotone" : "regular"} size={15} />
+              Calendars
+            </button>
+            <button
+              type="button"
+              data-id="table"
+              aria-pressed={table}
+              onClick={() => {
+                setTable(true);
+                requestAnimationFrame(() =>
+                  tableRows.current[selected]?.scrollIntoView({
+                    block: "nearest",
+                  }),
+                );
+              }}
+            >
+              <TableIcon weight={table ? "duotone" : "regular"} size={15} />
+              Table
+            </button>
+          </AnimatedBackground>
         </div>
       </div>
       <div className={s.profileControls}>
@@ -229,7 +237,7 @@ function DailyProfiles({ spec, names, dailyA, dailyB, update }: StudyProps) {
             aria-label="Previous day"
             onClick={() => select(selected - 1)}
           >
-            <ChevronLeft size={17} />
+            <CaretLeftIcon size={17} />
           </button>
           <input
             type="date"
@@ -247,7 +255,7 @@ function DailyProfiles({ spec, names, dailyA, dailyB, update }: StudyProps) {
             aria-label="Next day"
             onClick={() => select(selected + 1)}
           >
-            <ChevronRight size={17} />
+            <CaretRightIcon size={17} />
           </button>
         </div>
       </div>
@@ -368,6 +376,9 @@ function Summary({ spec, rows, names, update }: StudyProps) {
   return (
     <section className={s.summary} aria-labelledby="summary-title">
       <div aria-live="polite">
+        <div className="eyebrow comparison-kicker">
+          {year} · {measure}
+        </div>
         <h2 id="summary-title">{title}</h2>
         <p>{interpretation[metric]}</p>
         {(left.mean - right.mean) * (left.median - right.median) < 0 && (
@@ -467,22 +478,19 @@ function Peers({ spec, names, rows, update }: StudyProps) {
     <section className={s.peers} aria-labelledby="peers-title">
       <div className={s.sectionHead}>
         <h3 id="peers-title">Counties with a similar mean</h3>
-        <label>
-          Mean within
-          <select
-            value={tolerance}
-            onChange={(e) => {
-              setPage(0);
-              update({ tolerance: Number(e.target.value) });
-            }}
-          >
-            {[0.05, 0.15, 0.5, 1].map((t) => (
-              <option key={t} value={t}>
-                ±{t.toFixed(2)} µg/m³
-              </option>
-            ))}
-          </select>
-        </label>
+        <Picker
+          variant="inline"
+          label="Mean within"
+          value={tolerance}
+          options={[0.05, 0.15, 0.5, 1].map((value) => ({
+            value,
+            label: "±" + value.toFixed(2) + " µg/m³",
+          }))}
+          onChange={(tolerance) => {
+            setPage(0);
+            update({ tolerance });
+          }}
+        />
       </div>
       <p className={s.note} aria-live="polite">
         <strong>
@@ -539,9 +547,9 @@ function Peers({ spec, names, rows, update }: StudyProps) {
                         }}
                       >
                         {fips === b ? (
-                          <Check size={16} />
+                          <CheckIcon size={16} />
                         ) : (
-                          <ArrowRight size={16} />
+                          <ArrowRightIcon size={16} />
                         )}
                       </button>
                     </td>
@@ -557,7 +565,7 @@ function Peers({ spec, names, rows, update }: StudyProps) {
                 aria-label="Previous matches"
                 onClick={() => setPage(page - 1)}
               >
-                <ArrowLeft size={16} />
+                <ArrowLeftIcon size={16} />
               </button>
               <span aria-live="polite">
                 {start + 1}–{Math.min(start + PAGE, matches.length)} of{" "}
@@ -569,7 +577,7 @@ function Peers({ spec, names, rows, update }: StudyProps) {
                 aria-label="Next matches"
                 onClick={() => setPage(page + 1)}
               >
-                <ArrowRight size={16} />
+                <ArrowRightIcon size={16} />
               </button>
             </div>
           )}
@@ -609,7 +617,7 @@ function ExportActions(props: StudyProps) {
         )}
       </div>
       <button type="button" onClick={() => window.print()}>
-        <Printer size={16} />
+        <PrinterIcon size={16} />
         Print
       </button>
       <button
@@ -618,7 +626,7 @@ function ExportActions(props: StudyProps) {
         onClick={save}
         disabled={status === "busy"}
       >
-        <Download size={16} />
+        <DownloadSimpleIcon size={16} />
         {status === "busy" ? "Preparing…" : "Download ZIP"}
       </button>
     </section>
@@ -696,24 +704,17 @@ function PeakSensitivity({ spec, update, rows, names }: StudyProps) {
         exercise does not predict the effects of a policy or change the rankings
         above.
       </p>
-      <label>
-        Peak-day reduction
-        <select
-          aria-label="Peak-day reduction"
-          value={spec.reduction}
-          onChange={(e) => update({ reduction: Number(e.target.value) })}
-        >
-          {Array.from(
-            new Set([0, 5, 10, 15, 20, 25, 50, 75, 100, spec.reduction]),
-          )
-            .sort((a, b) => a - b)
-            .map((x) => (
-              <option key={x} value={x}>
-                {x}%
-              </option>
-            ))}
-        </select>
-      </label>
+      <Picker
+        variant="inline"
+        label="Peak-day reduction"
+        value={spec.reduction}
+        options={Array.from(
+          new Set([0, 5, 10, 15, 20, 25, 50, 75, 100, spec.reduction]),
+        )
+          .sort((a, b) => a - b)
+          .map((value) => ({ value, label: value + "%" }))}
+        onChange={(reduction) => update({ reduction })}
+      />
       <div className="scroll">
         <table aria-label="Peak-day sensitivity">
           <thead>

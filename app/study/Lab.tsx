@@ -1,5 +1,7 @@
+import { AnimatedBackground } from "../motion-primitives/animated-background";
 import Link from "next/link";
-import { ArrowUpRight, Download } from "lucide-react";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/csr/DownloadSimple";
 import { fmt, pathFor, revised, type StudyProps } from "./core";
 import { useData } from "./data";
 import Validation from "./Validation";
@@ -100,20 +102,25 @@ export default function Lab({
             </p>
           </div>
           <div className="bars">
-            <div className="eyebrow">Share leaving the group</div>
-            {run.years.map((y) => (
-              <button
-                key={y.year}
-                aria-pressed={y.year === now.year}
-                onClick={() => update({ year: y.year })}
-              >
-                <span>{y.year}</span>
-                <i>
-                  <span style={{ width: y.pct + "%" }} />
-                </i>
-                <b>{y.pct.toFixed(1)}%</b>
-              </button>
-            ))}
+            <div className="eyebrow">
+              Share leaving the top {cutoff}% each year
+            </div>
+            <AnimatedBackground value={String(now.year)}>
+              {run.years.map((y) => (
+                <button
+                  data-id={String(y.year)}
+                  key={y.year}
+                  aria-pressed={y.year === now.year}
+                  onClick={() => update({ year: y.year })}
+                >
+                  <span>{y.year}</span>
+                  <i>
+                    <span style={{ width: y.pct + "%" }} />
+                  </i>
+                  <b>{y.pct.toFixed(1)}%</b>
+                </button>
+              ))}
+            </AnimatedBackground>
           </div>
         </div>
         <div className="facts">
@@ -122,15 +129,15 @@ export default function Lab({
             <b>{fmt(now.n)}</b>
           </div>
           <div>
-            <small>Spearman correlation</small>
+            <small>Rank correlation (Spearman)</small>
             <b>{now.spearman.toFixed(3)}</b>
           </div>
           <div>
-            <small>Median absolute rank shift</small>
+            <small>Typical rank change (median absolute)</small>
             <b>{fmt(now.medianAbsShift)}</b>
           </div>
           <div>
-            <small>Median absolute mean–median gap</small>
+            <small>Median gap between mean and median (absolute)</small>
             <b>{now.medianAbsGap.toFixed(2)} µg/m³</b>
           </div>
         </div>
@@ -162,7 +169,7 @@ export default function Lab({
                         prefetch={false}
                         href={pathFor("compare", revised(spec, { a: id }))}
                       >
-                        {names[id]} ↗
+                        {names[id]} <ArrowUpRightIcon size={13} aria-hidden />
                       </Link>
                     </td>
                     <td>{r.mean.toFixed(2)}</td>
@@ -183,12 +190,12 @@ export default function Lab({
           prefetch={false}
         >
           Map rank changes
-          <ArrowUpRight size={15} />
+          <ArrowUpRightIcon size={15} />
         </Link>
       </section>
       <section className="surface papersection">
         <div className="eyebrow">02 / Sensitivity analysis</div>
-        <h2>How much does the definition matter?</h2>
+        <h2>How much do the study settings change the result?</h2>
         <p>
           Five-year average share leaving the group under all twelve
           specifications. The primary analysis used county means, a fixed set
@@ -259,7 +266,7 @@ export default function Lab({
         </p>
         <div className="actions">
           <a className="primary" href="/study/reproduce.zip" download>
-            <Download size={16} />
+            <DownloadSimpleIcon size={16} />
             Reproduce the study
           </a>
           <a href="/study/results.csv" download>

@@ -1,23 +1,23 @@
 .content {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
+  gap: 16px;
   color: var(--ink);
   scroll-margin-top: 100px;
   font-variant-numeric: tabular-nums;
   line-height: 1.45;
-  font-size: 15px;
+  font-size: 13px;
 }
 .content :is(h2, h3, h4, p) {
   margin: 0;
 }
 .content h2 {
-  font-size: clamp(24px, 3vw, 35px);
+  font-size: clamp(19px, 1.85vw, 25px);
   line-height: 1.15;
   letter-spacing: -0.035em;
 }
 .content h3 {
-  font-size: 20px;
+  font-size: 18px;
   letter-spacing: -0.03em;
   line-height: 1.25;
 }
@@ -105,7 +105,7 @@
   background: var(--paper);
   border-radius: 12px;
   border: 1px solid var(--line);
-  padding: clamp(16px, 2.4vw, 28px);
+  padding: clamp(16px, 2.4vw, 24px);
 }
 .summary {
   display: grid;
@@ -118,7 +118,7 @@
 }
 .summary table {
   table-layout: fixed;
-  font-size: 15px;
+  font-size: 13px;
 }
 .summary th button {
   color: var(--accent);
@@ -172,8 +172,8 @@
 .switch {
   display: inline-flex;
   padding: 3px;
-  background: var(--bg);
-  border-radius: 9px;
+  background: var(--subtle);
+  border-radius: 14px;
 }
 .switch button {
   font-size: 13px;
@@ -185,8 +185,8 @@
 }
 .switch button[aria-pressed="true"] {
   color: var(--accent);
-  background: var(--paper);
-  border-color: var(--line);
+  background: transparent;
+  border-color: transparent;
 }
 .profileControls {
   margin-block: 18px;
@@ -266,9 +266,7 @@
   align-items: center;
   margin-bottom: 2px;
   color: var(--muted);
-  font:
-    11px var(--mono),
-    monospace;
+  font: 11px var(--mono);
 }
 .month:first-child span {
   text-align: center;
@@ -340,12 +338,12 @@
   padding-inline: 15px;
 }
 .actions button.download {
-  background: #075b58;
-  color: white;
-  border-color: #075b58;
+  background: var(--accent);
+  color: var(--paper);
+  border-color: var(--accent);
 }
 .actions button.download:hover {
-  background: #074944;
+  filter: brightness(1.1);
 }
 .peers label {
   font-size: 14px;
@@ -576,5 +574,35 @@
   }
   .month button.cell {
     min-height: 12px;
+  }
+}
+
+.content :is(td, th small, input[type="date"]),
+.content .dailyTable button,
+.content .legend,
+.content .dayReadout,
+.content .paging span,
+.summary table thead th:first-child {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.content .summary td b,
+.dayReadout b {
+  font-weight: 550;
+  letter-spacing: -0.04em;
+}
+.content .summary td small {
+  font-size: 11px;
+}
+.legend {
+  font-size: 11px;
+}
+.content .peers td:first-child {
+  font-family: var(--sans);
+}
+@media (max-width: 600px) {
+  .content .summary td small {
+    font-size: 10px;
   }
 }

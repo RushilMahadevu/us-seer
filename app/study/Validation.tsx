@@ -2,8 +2,11 @@
 
 import { type PointerEvent, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ChevronLeft, ChevronRight, Download } from "lucide-react";
+import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/csr/DownloadSimple";
 import { useData } from "./data";
+import { AnimatedBackground } from "../motion-primitives/animated-background";
 import styles from "./Validation.module.css";
 
 type Comparison = {
@@ -198,7 +201,7 @@ function PairedChart({
           disabled={current === 0}
           onClick={() => select(current - 1)}
         >
-          <ChevronLeft size={16} />
+          <CaretLeftIcon size={16} />
         </button>
         <input
           type="range"
@@ -215,7 +218,7 @@ function PairedChart({
           disabled={current === data.length - 1}
           onClick={() => select(current + 1)}
         >
-          <ChevronRight size={16} />
+          <CaretRightIcon size={16} />
         </button>
       </div>
       <div className={styles.readout}>
@@ -250,22 +253,25 @@ function MonitorComparison({ year }: { year: number }) {
       <div className={styles.heading}>
         <h2>Do monitors see the same peaks?</h2>
         <div
-          className={styles.selector}
+          className={styles.selector + " segments"}
           role="group"
           aria-label="Nevada monitor county"
         >
-          {counties?.map((d) => (
-            <button
-              type="button"
-              key={d.fips}
-              aria-pressed={d.fips === fips}
-              onClick={() => {
-                if (d.fips !== fips) chooseMonitor(d.fips);
-              }}
-            >
-              {d.county}
-            </button>
-          ))}
+          <AnimatedBackground value={fips}>
+            {(counties ?? []).map((d) => (
+              <button
+                type="button"
+                data-id={d.fips}
+                key={d.fips}
+                aria-pressed={d.fips === fips}
+                onClick={() => {
+                  if (d.fips !== fips) chooseMonitor(d.fips);
+                }}
+              >
+                {d.county}
+              </button>
+            ))}
+          </AnimatedBackground>
         </div>
       </div>
       <p className={styles.summary} aria-live="polite">
@@ -332,7 +338,7 @@ function MonitorComparison({ year }: { year: number }) {
       </p>
       <div className={styles.links}>
         <a href="/validation/reproduce.zip" download>
-          <Download size={15} /> Reproduce this comparison
+          <DownloadSimpleIcon size={15} /> Reproduce this comparison
         </a>
         <a href={row.figure} download>
           Chart SVG
@@ -373,7 +379,7 @@ export default function Validation({ year }: { year: number }) {
           available.
         </p>
         <a href="/validation/study2-protocol.md" download>
-          <Download size={15} /> Study 2 protocol
+          <DownloadSimpleIcon size={15} /> Study 2 protocol
         </a>
       </section>
     </div>

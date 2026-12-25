@@ -31,12 +31,20 @@ npm run dev
 
 Open [the atlas](http://localhost:3000/map) or [the Nevada comparison](http://localhost:3000/compare?version=pm25-v1&a=32031&b=32003&year=2020&weight=county&metric=mean&peak=10&cohort=fixed&day=2020-09-13&tolerance=0.15&reduction=0). Select **Median day**, change the daily estimate to population weighted and try 2021. Use **Download ZIP** to reconstruct the comparison offline with `python3 reproduce.py`. Copying the link saves the date, counties, weighting, cohort, metric and assumptions. The separate peak-day exercise holds the original highest dates fixed. It is an arithmetic sensitivity analysis.
 
+Run `npx playwright install chromium` and `npm run branding` to regenerate the icons and social cards from the bundled 2020 county means and map geometry.
+
 ## How the release works
 
 - Python validates 5,620,774 county-days. Every available series needs a complete year. [Inclusion decisions](public/study/inclusion.csv), [dictionary](research/exposure/DICTIONARY.md), [hashes](public/study/checksums.sha256) and [analysis history](research/exposure/RESEARCH_LOG.md) travel with the release.
 - Next.js renders the map from bundled TopoJSON and a selected annual summary. County details, city search, reports and the comparison load on demand. A typed study specification drives links, calculations and the downloadable verifier. Unavailable study versions fail visibly.
-- [Research](http://localhost:3000/lab) reports all 12 sensitivity settings and a [Nevada EPA monitor comparison](research/validation/README.md) using 3,650 paired dates. Monitoring sites and county models represent different spatial scales and may share inputs.
-- [Data](http://localhost:3000/sources) separates modeled exposure, annual observations and population context. The mortality extract is crude and pooled. The geographic prediction pipeline is tested with synthetic data while [Study 2](public/validation/study2-protocol.md) awaits reviewed age-adjusted outcomes.
+- [Lab](http://localhost:3000/lab) reports all 12 sensitivity settings and a [Nevada EPA monitor comparison](research/validation/README.md) using 3,650 paired dates. Monitoring sites and county models represent different spatial scales and may share inputs.
+- [Sources](http://localhost:3000/sources) separates modeled exposure, annual observations and population context. The mortality extract is crude and pooled. The geographic prediction pipeline is tested with synthetic data while [Study 2](public/validation/study2-protocol.md) awaits reviewed age-adjusted outcomes.
+
+### Map controls
+
+Use ⌘/Ctrl + K to search by county, city or FIPS. Open **Study year** to switch years, weighting or county sets. The sliders icon controls the legend, boundaries and hover details. The list icon opens a county table for keyboard navigation. The county panel includes daily concentrations, health and census context, and methods. On phones, tap the county name to open the panel. Use **More actions** for link sharing, simplified explanations and the Nevada example.
+
+The interface uses self-hosted Geist Sans for headings and explanations, Geist Mono for controls and measurements, Phosphor icons and local [Motion Primitives adaptations](app/motion-primitives/README.md). It respects reduced-motion preferences.
 
 ## Verification
 

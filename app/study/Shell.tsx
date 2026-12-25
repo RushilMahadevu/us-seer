@@ -2,29 +2,21 @@
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import {
-  ChartNoAxesCombined,
-  Check,
-  Copy,
-  Compass,
-  Database,
-  Map as Atlas,
-  Moon,
-  Sun,
-  ArrowUpRight,
-  Columns2,
-  ArrowLeftRight,
-  Wind,
-} from "lucide-react";
+import { useState, useMemo, useEffect, useCallback } from "react";
+import { MotionConfig } from "motion/react";
+import { LayerPicker, Picker } from "./Picker";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
+import { ArrowsLeftRightIcon } from "@phosphor-icons/react/dist/csr/ArrowsLeftRight";
+import { CalendarDotsIcon } from "@phosphor-icons/react/dist/csr/CalendarDots";
+import { DatabaseIcon } from "@phosphor-icons/react/dist/csr/Database";
+import Header from "./Header";
 import { useData } from "./data";
 import {
-  defaults,
+  fmt,
   parse,
   pathFor,
   revised,
   rank,
-  metrics,
   years,
   type StudySpec,
   type Panel,
@@ -41,12 +33,6 @@ import MapView from "./Map";
 const Compare = dynamic(() => import("./Compare"), { loading: () => <Busy /> });
 const Lab = dynamic(() => import("./Lab"), { loading: () => <Busy /> });
 const Sources = dynamic(() => import("./Sources"), { loading: () => <Busy /> });
-const links = [
-  ["map", "Atlas", Atlas],
-  ["compare", "Compare", Columns2],
-  ["lab", "Research", ChartNoAxesCombined],
-  ["sources", "Data", Database],
-] as const;
 function Busy() {
   return (
     <div className="loading" role="status">
@@ -122,6 +108,53 @@ function Workspace({
   cutoff: number;
 }) {
   const query = useSearchParams();
+  const [collapsed, setCollapsed] = useState(false);
+  const [simple, setSimple] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  const toggle = useCallback(() => {
+    const next = !collapsed;
+    setCollapsed(next);
+    try {
+      localStorage.setItem("usseer_sidebar_collapsed", String(next));
+    } catch {}
+  }, [collapsed]);
+  function simplify() {
+    setSimple(!simple);
+    try {
+      localStorage.setItem("usseer_simple", String(!simple));
+    } catch {}
+  }
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      try {
+        setCollapsed(
+          localStorage.getItem("usseer_sidebar_collapsed") === "true",
+        );
+        setSimple(localStorage.getItem("usseer_simple") === "true");
+      } catch {}
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  useEffect(() => {
+    if (panel !== "map") return;
+    function keyboard(e: KeyboardEvent) {
+      if (!e.metaKey && !e.ctrlKey) return;
+      if (e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        document.querySelector<HTMLInputElement>(".map .search input")?.focus();
+      }
+      if (e.key === "\\") {
+        e.preventDefault();
+        toggle();
+      }
+    }
+    window.addEventListener("keydown", keyboard);
+    return () => window.removeEventListener("keydown", keyboard);
+  }, [panel, toggle]);
+  function reveal() {
+    if (collapsed) toggle();
+    if (matchMedia("(max-width:767px)").matches) setSheet(true);
+  }
   const [notice, setNotice] = useState("");
   const [focus, setFocus] = useState({ id: "", step: 0 });
   const names = useData<Record<string, string>>("/study/names.json");
@@ -184,10 +217,13 @@ function Workspace({
       url.searchParams.set("context", id);
       window.history.replaceState(null, "", url);
     } else update({ [key]: id });
-    if (panel === "map") setFocus((f) => ({ id, step: f.step + 1 }));
+    if (panel === "map") {
+      reveal();
+      setFocus((f) => ({ id, step: f.step + 1 }));
+    }
   }
   async function share() {
-    const url = new URL(path(spec), location.origin).href;
+    const url = new URL(path(spec) + location.hash, location.origin).href;
     try {
       await navigator.clipboard.writeText(url);
       setNotice("Link copied");
@@ -218,260 +254,213 @@ function Workspace({
     dailyB: b.data?.[spec.year]?.[spec.weight] ?? [],
   };
   const overlay = panel === "map" && layer;
-  return (
-    <>
-      <header className="sitehead">
-        <div className="bar">
-          <Link className="brand" href="/map" aria-label="US-SEER home">
-            <Wind size={27} strokeWidth={2.3} />
-            US-SEER
-          </Link>
-          <nav aria-label="Research views">
-            {links.map(([key, label, Icon]) => (
-              <Link
-                key={key}
-                prefetch={false}
-                href={pathFor(key, spec)}
-                aria-current={panel === key ? "page" : undefined}
-              >
-                <Icon size={16} />
-                {label}
-              </Link>
-            ))}
-          </nav>
-          <div className="utilities">
-            <button
-              className="theme"
-              onClick={theme}
-              aria-label="Toggle color theme"
-            >
-              <Sun size={18} />
-              <Moon size={18} />
-            </button>
-            <button className="action" onClick={share}>
-              {notice ? <Check size={15} /> : <Copy size={15} />}
-              <span aria-live="polite">{notice || "Copy link"}</span>
-            </button>
-          </div>
-        </div>
-      </header>
-      <main className={"wrap " + panel} id="content">
-        <div className="lead">
-          <div>
-            <div className="eyebrow">
-              <span className="dash" />
-              {panel === "sources"
-                ? "Methods & downloads"
-                : panel === "lab"
-                  ? "National study   /   2018–2022"
-                  : overlay
-                    ? "Population context"
-                    : "Modeled PM₂.₅   /   2018–2022"}
-            </div>
-            <h1>
-              {
-                {
-                  map: overlay ? "County context" : "Air quality by county",
-                  compare: "Compare two counties",
-                  lab: "What does an annual average hide?",
-                  sources: "Data and coverage",
-                }[panel]
-              }
-            </h1>
-          </div>
-          {panel === "map" && (
-            <Link
-              className="primary"
-              prefetch={false}
-              href={pathFor("compare", defaults)}
-            >
-              <Compass size={17} />
-              Explore the Nevada study
-              <ArrowUpRight size={16} />
-            </Link>
+  const controls = (
+    <div className="controls">
+      {overlay ? (
+        <button
+          className="action"
+          onClick={() =>
+            window.history.replaceState(null, "", pathFor("map", spec))
+          }
+        >
+          Return to PM₂.₅
+        </button>
+      ) : (
+        <>
+          {(panel !== "map" || sheet) && (
+            <Picker
+              label="Year"
+              value={spec.year}
+              options={years.map((value) => ({ value, label: String(value) }))}
+              onChange={(year) => update({ year })}
+            />
           )}
-        </div>
-        {panel === "compare" && (
-          <div className="pair">
-            <Search
-              names={props.names}
-              label="First county"
-              placeholder={props.names[spec.a] || "Find first county"}
-              choose={(id) => choose(id, "a")}
+          <Picker<StudySpec["weight"]>
+            label="Daily estimate"
+            value={spec.weight}
+            options={[
+              {
+                value: "county",
+                label: "County mean",
+                description: "Average across the county",
+              },
+              {
+                value: "population",
+                label: "Population weighted",
+                description: "Give more weight to where people live",
+              },
+            ]}
+            onChange={(weight) => update({ weight })}
+          />
+          <Picker<StudySpec["cohort"]>
+            label="County set"
+            value={spec.cohort}
+            options={[
+              {
+                value: "fixed",
+                label: "All five years",
+                description: "Only counties with complete data every year",
+              },
+              {
+                value: "annual",
+                label: "Selected year",
+                description: "All counties with complete data that year",
+              },
+            ]}
+            onChange={(cohort) => update({ cohort })}
+          />
+          {(panel === "compare" ||
+            (panel === "map" && spec.metric === "peak")) && (
+            <Picker
+              label="Peak days"
+              value={spec.peak}
+              options={([5, 10, 20] as const).map((value) => ({
+                value,
+                label: "Top " + value,
+              }))}
+              onChange={(peak) => update({ peak })}
             />
-            <button
-              className="action"
-              onClick={() => update({ a: spec.b, b: spec.a })}
-              aria-label="Swap counties"
-            >
-              <ArrowLeftRight size={16} />
-            </button>
-            <Search
-              names={props.names}
-              label="Second county"
-              placeholder={props.names[spec.b] || "Find second county"}
-              choose={(id) => choose(id, "b")}
+          )}
+          {panel === "lab" && (
+            <Picker
+              label="Top group"
+              value={cutoff}
+              options={[5, 10, 20].map((value) => ({
+                value,
+                label: "Top " + value + "%",
+              }))}
+              onChange={(value) =>
+                window.history.replaceState(null, "", path(spec, layer, value))
+              }
             />
-          </div>
-        )}
-        {panel !== "sources" && (
-          <div className="controls">
-            {panel === "map" && (
-              <Search
-                label="Find a county, city or FIPS"
-                placeholder="County, city or FIPS"
-                names={options}
-                choose={(id) => choose(id, "a")}
-              />
-            )}
-            {panel === "map" && (
-              <label>
-                Map layer
-                <select
-                  aria-label="Map layer"
-                  value={layer ?? spec.metric}
-                  onChange={(e) => {
-                    const name = e.target.value;
-                    if (Object.hasOwn(contextLayers, name))
-                      window.history.replaceState(
-                        null,
-                        "",
-                        path(spec, name as Layer),
-                      );
-                    else
-                      window.history.replaceState(
-                        null,
-                        "",
-                        pathFor(
-                          panel,
-                          revised(spec, {
-                            metric: name as StudySpec["metric"],
-                          }),
-                        ),
-                      );
-                  }}
+          )}
+        </>
+      )}
+    </div>
+  );
+  return (
+    <MotionConfig reducedMotion="user">
+      <Header
+        {...{
+          spec,
+          panel,
+          share,
+          theme,
+          notice,
+          collapsed,
+          toggle,
+          simple,
+          simplify,
+        }}
+      />
+      <main className={"wrap " + panel} id="content">
+        {panel === "map" ? (
+          <h1 className="visually-hidden">County air quality and health map</h1>
+        ) : (
+          <>
+            <div className="lead">
+              <div>
+                <div className="eyebrow">
+                  {panel === "sources"
+                    ? "Federal datasets"
+                    : panel === "lab"
+                      ? "National study"
+                      : "Daily PM₂.₅"}{" "}
+                </div>
+                <h1>
+                  {panel === "compare"
+                    ? "Compare counties"
+                    : panel === "lab"
+                      ? "Environmental health lab"
+                      : "Data & methods"}
+                </h1>
+                <p>
+                  {panel === "compare"
+                    ? simple
+                      ? "See how two places compare on the same days."
+                      : "Choose two counties, then select a measure to compare their rankings."
+                    : panel === "lab"
+                      ? simple
+                        ? "Do the same counties come out on top when we change how we measure pollution?"
+                        : "How much do county rankings change when we switch from the annual mean to the median day?"
+                      : simple
+                        ? "Find out where the numbers come from and download the files."
+                        : "Trace each measure to its source, check coverage or download the study files."}
+                </p>
+              </div>
+              <div className="study-meta">
+                <DatabaseIcon weight="duotone" size={14} />
+                {panel === "sources"
+                  ? "7 federal sources"
+                  : fmt(Object.keys(rows).length) + " eligible counties"}
+                <span />
+                <CalendarDotsIcon weight="duotone" size={14} />
+                2018–2022
+              </div>
+            </div>
+            {panel === "compare" && (
+              <div className="pair">
+                <Search
+                  names={props.names}
+                  label="First county"
+                  placeholder={props.names[spec.a] || "Find first county"}
+                  choose={(id) => choose(id, "a")}
+                />
+                <button
+                  className="action"
+                  onClick={() => update({ a: spec.b, b: spec.a })}
+                  aria-label="Swap counties"
                 >
-                  <optgroup label="Modeled PM₂.₅">
-                    {Object.entries(metrics).map(([key, v]) => (
-                      <option key={key} value={key}>
-                        {v}
-                      </option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="Context · fixed period">
-                    {Object.entries(contextLayers).map(([key, v]) => (
-                      <option key={key} value={key}>
-                        {v}
-                      </option>
-                    ))}
-                  </optgroup>
-                </select>
-              </label>
+                  <ArrowsLeftRightIcon size={16} />
+                </button>
+                <Search
+                  names={props.names}
+                  label="Second county"
+                  placeholder={props.names[spec.b] || "Find second county"}
+                  choose={(id) => choose(id, "b")}
+                />
+              </div>
             )}
-            {!overlay ? (
-              <>
-                <label>
-                  Year
-                  <select
-                    aria-label="Year"
-                    value={spec.year}
-                    onChange={(e) => update({ year: Number(e.target.value) })}
-                  >
-                    {years.map((y) => (
-                      <option key={y} value={y}>
-                        {y}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Daily estimate
-                  <select
-                    aria-label="Daily estimate"
-                    value={spec.weight}
-                    onChange={(e) =>
-                      update({ weight: e.target.value as StudySpec["weight"] })
-                    }
-                  >
-                    <option value="county">County mean</option>
-                    <option value="population">Population weighted</option>
-                  </select>
-                </label>
-                <label>
-                  County set
-                  <select
-                    aria-label="County set"
-                    value={spec.cohort}
-                    onChange={(e) =>
-                      update({ cohort: e.target.value as StudySpec["cohort"] })
-                    }
-                  >
-                    <option value="fixed">All five years</option>
-                    <option value="annual">Selected year</option>
-                  </select>
-                </label>
-                {(panel === "compare" ||
-                  (panel === "map" && spec.metric === "peak")) && (
-                  <label>
-                    Peak days
-                    <select
-                      aria-label="Peak days"
-                      value={spec.peak}
-                      onChange={(e) =>
-                        update({
-                          peak: Number(e.target.value) as StudySpec["peak"],
-                        })
-                      }
-                    >
-                      {[5, 10, 20].map((n) => (
-                        <option key={n} value={n}>
-                          Top {n}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-                {panel === "lab" && (
-                  <label>
-                    Top group
-                    <select
-                      aria-label="Top group"
-                      value={cutoff}
-                      onChange={(e) =>
-                        window.history.replaceState(
-                          null,
-                          "",
-                          path(spec, layer, Number(e.target.value)),
-                        )
-                      }
-                    >
-                      {[5, 10, 20].map((n) => (
-                        <option key={n} value={n}>
-                          {n}%
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-              </>
-            ) : (
-              <button
-                className="action"
-                onClick={() =>
-                  window.history.replaceState(null, "", pathFor("map", spec))
-                }
-              >
-                Return to PM₂.₅
-              </button>
-            )}
-          </div>
+
+            {panel !== "sources" && controls}
+          </>
         )}
-        {!table.data || !names.data ? (
+        {!names.data || (!table.data && panel !== "map") ? (
           <Busy />
         ) : panel === "map" ? (
           <MapView
+            loading={!table.data}
             {...props}
             focus={focus}
+            collapsed={collapsed}
+            sheet={sheet}
+            setSheet={setSheet}
+            reveal={reveal}
+            search={
+              <Search
+                label="Find a county, city or FIPS"
+                placeholder="Find county, state, city…"
+                names={options}
+                choose={(id) => choose(id, "a")}
+              />
+            }
+            picker={
+              <LayerPicker
+                value={layer ?? spec.metric}
+                onChange={(name) => {
+                  const target = Object.hasOwn(contextLayers, name)
+                    ? path(spec, name as Layer)
+                    : pathFor(
+                        panel,
+                        revised(spec, { metric: name as StudySpec["metric"] }),
+                      );
+                  window.history.replaceState(null, "", target);
+                }}
+              />
+            }
+            controls={controls}
+            simple={simple}
+            share={share}
             layer={layer}
             contextId={contextId ?? ""}
             contextSelect={(id) => choose(id, "a")}
@@ -488,14 +477,18 @@ function Workspace({
           <Sources />
         )}
       </main>
-      <footer>
-        <span>
-          US-SEER <small> / {spec.version}</small>
-        </span>
-        <span>CDC Tracking · EPA Downscaler · Independent analysis</span>
-        <a href="/walkthrough.mp4">Watch the 60-second tour</a>
-        <Link href={pathFor("sources", spec)}>Methods & data ↗</Link>
-      </footer>
-    </>
+      {panel !== "map" && (
+        <footer>
+          <span>
+            US-SEER <small> / {spec.version}</small>
+          </span>
+          <span>CDC Tracking · EPA Downscaler · Independent analysis</span>
+          <a href="/walkthrough.mp4">Watch the 60-second tour</a>
+          <Link href={pathFor("sources", spec)}>
+            Methods & data <ArrowUpRightIcon size={13} aria-hidden />
+          </Link>
+        </footer>
+      )}
+    </MotionConfig>
   );
 }
