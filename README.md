@@ -1,86 +1,56 @@
-# 🇺🇸 US-SEER: US Spatial Environmental Exposure & Respiratory Risk Index
+# US-SEER · What does an annual average hide?
 
-**US-SEER** (*US Spatial Environmental Exposure & Respiratory Risk Index*) is a high-performance web platform and spatial analytics engine designed to investigate the complex relationships between ambient air quality ($\text{PM}_{2.5}$), toxic industrial releases, socioeconomic vulnerability, and respiratory disease mortality across all 3,142 U.S. counties.
+Washoe County, Nevada had a higher annual mean modeled PM₂.₅ than Clark County in 2020, but a lower median day. How often does the choice of statistic change which counties look most exposed?
 
----
+![Daily modeled concentrations in Washoe and Clark counties on the same scale](public/study/figures/nevada.png)
 
-## 💡 Simple Explanation
+**26.34%** of the highest tenth by annual mean fell outside the highest tenth by median day, averaged across 2018–22. This analysis covers 3,059 county codes with five complete years of county-mean predictions. It describes exposure rankings and does not establish personal exposure or health effects.
 
-### What does US-SEER do?
-US-SEER maps and analyzes environmental health hazards across the United States at the county level. It connects environmental exposure data with public health outcomes to reveal environmental injustice and community risk factors.
+[Research note](research/exposure/MANUSCRIPT.md) · [One-minute tour](public/walkthrough.mp4) · [Protocol](research/exposure/PROTOCOL-2026-12-25.md) · [Data sources](DATA_SOURCES.md) · [Citation](CITATION.cff) · [Release notes](CHANGELOG.md)
 
-### How does it work?
-1. **Data Aggregation**: US-SEER combines multi-source federal datasets (EPA Air Quality & TRI, CDC Mortality & PLACES, US Census Demographics) indexed by 5-digit county **FIPS codes**.
-2. **Interactive Spatial Map**: An interactive choropleth map allows users to filter by specific pollutants or health metrics (e.g., Fine Particulate Matter vs. COPD Mortality Rates).
-3. **Policy Simulator**: Users can adjust hypothetical environmental policies (e.g., reducing $\text{PM}_{2.5}$ emissions by 15%) to project potential lives saved and health outcomes across different demographic strata.
-4. **Statistical Correlation**: Bivariate maps and scatter-analytics help identify whether poor air quality directly drives respiratory disease, even after controlling for smoking rates and poverty levels.
+## Reproduce the result
 
----
+From this repository with Python 3.10 or newer, run the offline check.
 
-## ⚡ Core Features
-
-- 🗺️ **Interactive County-Level Map**: High-performance SVG map with smooth zoom/pan and hover analytics powered by `react-simple-maps` and `d3-scale`.
-- 📊 **Multi-Variable Overlay**: Toggle between environmental factors ($\text{PM}_{2.5}$, Toxic Release Inventory), health outcomes (COPD mortality, asthma), and demographics (poverty, uninsured rate, median income).
-- 🔍 **County Search & Recenter**: Instant search across 3,000+ U.S. counties, states, and metro areas.
-- 🧮 **Policy Simulation Engine**: Interactive policy modeling tool with customizable sliders to simulate environmental interventions.
-- 🎨 **Modern Sleek UI**: Built with Next.js 16, Tailwind CSS v4, Lucide icons, and sleek dark mode theming.
-
----
-
-## 📂 Data Sources & Architecture
-
-The project processes and unifies datasets across several primary federal databases:
-
-| Source | Metric / Variable | Level |
-| :--- | :--- | :--- |
-| **EPA AQS / AirNow** | Ambient $\text{PM}_{2.5}$ concentrations ($\mu g / m^3$) | County |
-| **EPA TRI** | Toxic Release Inventory (industrial chemical releases) | Facility / County |
-| **CDC WONDER & PLACES** | COPD & Respiratory Disease Mortality rates, Smoking prevalence | County |
-| **US Census Bureau (ACS)** | Median Household Income, Poverty %, Uninsured %, Demographics | County |
-
-For a complete breakdown of data pipeline scripts and deep-dive datasets, see [`DATA_SOURCES.md`](DATA_SOURCES.md).
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- **Node.js**: v18.x or higher
-- **npm**: v9.x or higher
-
-### Local Installation
-
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/RushilMahadevu/US-SEER.git
-   cd US-SEER
-   ```
-
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-3. **Run the development server**:
-   ```bash
-   npm run dev
-   ```
-
-4. **Open in Browser**:
-   Navigate to [http://localhost:3000](http://localhost:3000).
-
----
-
-## 🛠️ Build & Deployment
-
-To verify and create a production build locally:
-
-```bash
-npm run build
-npm run start
+```sh
+python3 research/exposure/verify.py
 ```
 
-### Automated Vercel Deployment
-US-SEER is optimized for seamless deployment on **Vercel**:
-- Data pipeline scripts and raw data files are managed via `.vercelignore` to maintain fast serverless builds under Vercel's payload limits.
-- Every push to the `main` branch automatically triggers a production build.
+Prefer a smaller download? Extract [the study kit](public/study/reproduce.zip) and run the same command with `--compact` from its root. No account, key or notebook is required. For acquisition, figures and the Parquet mirror see [the study guide](research/exposure/README.md).
+
+## Run the application
+
+Use Node 22.12+ and npm. The release includes the derived study files and requires no environment variables.
+
+```sh
+git clone https://github.com/RushilMahadevu/geospatial.git
+cd geospatial
+npm ci
+npm run dev
+```
+
+Open [the atlas](http://localhost:3000/map) or [the Nevada comparison](http://localhost:3000/compare?version=pm25-v1&a=32031&b=32003&year=2020&weight=county&metric=mean&peak=10&cohort=fixed&day=2020-09-13&tolerance=0.15&reduction=0). Select **Median day**, change the daily estimate to population weighted and try 2021. Use **Download ZIP** to reconstruct the comparison offline with `python3 reproduce.py`. Copying the link saves the date, counties, weighting, cohort, metric and assumptions. The separate peak-day exercise holds the original highest dates fixed. It is an arithmetic sensitivity analysis.
+
+## How the release works
+
+- Python validates 5,620,774 county-days. Every available series needs a complete year. [Inclusion decisions](public/study/inclusion.csv), [dictionary](research/exposure/DICTIONARY.md), [hashes](public/study/checksums.sha256) and [analysis history](research/exposure/RESEARCH_LOG.md) travel with the release.
+- Next.js renders the map from bundled TopoJSON and a selected annual summary. County details, city search, reports and the comparison load on demand. A typed study specification drives links, calculations and the downloadable verifier. Unavailable study versions fail visibly.
+- [Research](http://localhost:3000/lab) reports all 12 sensitivity settings and a [Nevada EPA monitor comparison](research/validation/README.md) using 3,650 paired dates. Monitoring sites and county models represent different spatial scales and may share inputs.
+- [Data](http://localhost:3000/sources) separates modeled exposure, annual observations and population context. The mortality extract is crude and pooled. The geographic prediction pipeline is tested with synthetic data while [Study 2](public/validation/study2-protocol.md) awaits reviewed age-adjusted outcomes.
+
+## Verification
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+python3 -m unittest discover -s research/exposure
+python3 -m unittest discover -s research/validation
+```
+
+Use [the validation setup](research/validation/README.md) for NumPy-dependent tests. [CI](.github/workflows/verify.yml) runs both suites. See [performance measurements](docs/PERFORMANCE.md) and the [user-test protocol](docs/USER_TEST.md). The walkthrough uses Playwright and FFmpeg against a production server on port 4145, via `node scripts/walkthrough.mjs`.
+
+Developed with OpenAI Codex assistance. The exploratory examples preceded the locally frozen national protocol. Independent scientific review and human usability testing remain open. Acknowledge the CDC National Environmental Public Health Tracking Network and EPA Downscaler, accessed December 25, 2026. Interpretations are independent of the agencies. See [data use and licensing](DATA_SOURCES.md).

@@ -1,101 +1,76 @@
-import pandas as pd
-import requests
-import os
+"""Correct ACS covariates from the 2018–2022 five-year summary files. No key required."""
+import csv
+import io
+import json
+from pathlib import Path
+from urllib.request import urlopen
+from urllib.parse import urlencode
 
-API_KEY = "cd9ac17eea41333c5d1d6ee8a6061a89e1b0513f"  # Census API Key from .env
+ROOT = Path(__file__).resolve().parent
+BASE = 'https://www2.census.gov/programs-surveys/acs/summary_file/2022/table-based-SF/data/5YRData/acsdt5y2022-'
+NO_INSURANCE = [*range(5,30,3), *range(33,58,3)]
+NO_DIPLOMA = list(range(2,17))
 
-# Variables:
-# B01001_001E = Total Population
-# B19013_001E = Median Household Income
-# B17001_002E = Population below poverty line (Total: B17001_001E)
-# B27001_005E = Uninsured males under 6 (part of uninsured calculation, or direct uninsured count)
-# For Census Variables specified in DATA_SOURCES.md:
-# % below poverty line: B17001_002E / B17001_001E
-# % without health insurance: B27001_005E / B01001_001E
-# % Non-Hispanic Black: B03002_004E / B03002_001E
-# % Hispanic: B03002_012E / B03002_001E
-# Median age: B01002_001E
-# % without a high school diploma: B15003_002E / B01001_001E
-# Housing units pre-1940: B25034_011E
 
-VARS = [
-    "NAME",
-    "B01001_001E", # Total Population
-    "B19013_001E", # Median Household Income
-    "B17001_001E", # Poverty Total Base
-    "B17001_002E", # Below Poverty Count
-    "B27001_005E", # Uninsured Count
-    "B03002_001E", # Race/Ethnicity Total Base
-    "B03002_004E", # Non-Hispanic Black Count
-    "B03002_012E", # Hispanic Count
-    "B01002_001E", # Median Age
-    "B15003_002E", # No High School Diploma Count
-    "B25034_011E", # Pre-1940 Housing Units Count
-]
+def percent(record, group, components):
+    def value(i):
+        v = record[f'{group}_E{i:03}']
+        return int(v) if v.isdigit() else None
+    denom = value(1)
+    parts = [value(i) for i in components]
+    if not denom or None in parts:
+        return None
+    if sum(parts) > denom:
+        raise ValueError('Invalid denominator')
+    return round(100 * sum(parts) / denom, 2)
 
-var_string = ",".join(VARS)
-url = f"https://api.census.gov/data/2022/acs/acs5?get={var_string}&for=county:*&key={API_KEY}"
 
-response = requests.get(url)
+def counties(group):
+    with urlopen(BASE + group.lower() + '.dat', timeout=100) as response:
+        reader = csv.DictReader(io.TextIOWrapper(response, 'utf-8-sig'), delimiter='|')
+        found = False
+        for row in reader:
+            key = row['GEO_ID']
+            if key.startswith('0500000US'):
+                found = True
+                yield key[9:], row
+            elif found and key[:3] > '050':
+                break
 
-if response.status_code == 200:
-    data = response.json()
-    headers = data[0]
-    rows = data[1:]
 
-    df = pd.DataFrame(rows, columns=headers)
+def refresh():
+    # Retain names and unrelated ACS estimates from the existing 2022 county extract.
+    path = ROOT / 'data/census.csv'
+    with path.open() as file:
+        rows = {r['FIPS']: r for r in csv.DictReader(file)}
+    for table, field, parts in [('B27001','Pct_Uninsured',NO_INSURANCE),
+                                ('B15003','Pct_No_HS',NO_DIPLOMA),
+                                ('B17001','Pct_Poverty',[2])]:
+        values = {f: percent(row, table, parts) for f,row in counties(table)}
+        print(table, len(values), [values.get(k) for k in ('01001','32031','32003')], flush=True)
+        if set(rows) - set(values):
+            raise ValueError(f'Missing expected counties in {table}')
+        for key, record in rows.items():
+            record[field] = values[key]
+    with path.with_suffix('.new').open('w',newline='') as out:
+        writer = csv.DictWriter(out, list(next(iter(rows.values()))),lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(rows.values())
+    path.with_suffix('.new').replace(path)
 
-    # Combine State + County codes into a 5-digit FIPS code
-    df["FIPS"] = df["state"].str.zfill(2) + df["county"].str.zfill(3)
 
-    # Convert numeric columns
-    num_cols = VARS[1:]
-    for col in num_cols:
-        df[col] = pd.to_numeric(df[col], errors="coerce")
+def places():
+    q = urlencode({'$select':'year,locationid,measureid,data_value,low_confidence_limit,high_confidence_limit',
+                   '$where':"measureid in ('CASTHMA','COPD','CSMOKING') AND datavaluetypeid='CrdPrv'",
+                   '$limit':20000,'$order':'locationid,measureid'})
+    with urlopen('https://data.cdc.gov/resource/fu4u-a9bh.json?' + q, timeout=90) as r:
+        data = json.load(r)
+    if len(data)!=9435:
+        raise ValueError('Unexpected PLACES size')
+    print('PLACES', len(data), set(r['year'] for r in data))
+    (ROOT/'data/places_county.json').write_text(json.dumps(data))
 
-    # Rename base columns
-    df = df.rename(
-        columns={
-            "B01001_001E": "Population",
-            "B19013_001E": "Median_Income",
-            "B01002_001E": "Median_Age",
-            "B25034_011E": "Housing_Pre1940",
-            "NAME": "County_Name",
-        }
-    )
 
-    df.loc[df["Median_Income"] < 0, "Median_Income"] = None
-    df.loc[df["Median_Age"] < 0, "Median_Age"] = None
-
-    # Calculate percentages / metrics
-    df["Pct_Poverty"] = (df["B17001_002E"] / df["B17001_001E"] * 100).round(2)
-    df["Pct_Uninsured"] = (df["B27001_005E"] / df["Population"] * 100).round(2)
-    df["Pct_Black"] = (df["B03002_004E"] / df["B03002_001E"] * 100).round(2)
-    df["Pct_Hispanic"] = (df["B03002_012E"] / df["B03002_001E"] * 100).round(2)
-    df["Pct_No_HS"] = (df["B15003_002E"] / df["Population"] * 100).round(2)
-
-    # Select final columns
-    final_cols = [
-        "FIPS",
-        "County_Name",
-        "Population",
-        "Median_Income",
-        "Pct_Poverty",
-        "Pct_Uninsured",
-        "Pct_Black",
-        "Pct_Hispanic",
-        "Median_Age",
-        "Pct_No_HS",
-        "Housing_Pre1940",
-    ]
-    final_df = df[final_cols]
-
-    # Save to data folder
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    out_path = os.path.join(script_dir, 'data', 'census.csv')
-    
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    final_df.to_csv(out_path, index=False)
-    print("Successfully generated", out_path, "with", len(final_df), "counties.")
-else:
-    print("Failed to fetch data:", response.status_code, response.text)
+if __name__ == '__main__':
+    refresh()
+    places()

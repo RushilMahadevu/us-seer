@@ -1,0 +1,10 @@
+# Study 1 research log
+
+## December 25, 2026
+
+- **Before the national comparison** · Exploratory work included source and geography coverage, missing weighted fields, selected county rankings, the Nevada comparison and a search for similar means with contrasting peaks. It informed the question. The examples cannot serve as independent confirmation.
+- **21:37 UTC** · Wrote the local protocol before computing national membership changes. Its SHA-256 is `9c32d9fb780e64e60d23d6e51ea39c88300c8a9e97e7050395925e776fea2790`. This time is a work log, without an external registration timestamp.
+- **21:40 UTC** · Ran the first national calculation. Retained all complete source codes. No source code lacked a geometry. Legacy Connecticut labels came from the geometry table. The five weighted series with gaps are excluded for each missing year and from the fixed weighted cohort.
+- **Quality checks** · Verified every annual summary with a second calculation. Recomputed the primary result using sorted thresholds. Confirmed CDC row counts and available-value counts for every observed county-year. Checked all 30,767 annual means against grouped CDC API results, with a maximum absolute difference of 3.6 × 10⁻¹⁵ µg/m³. Separately aggregated the original CSV using pandas and SciPy and confirmed all 60 membership comparisons and rank correlations. Verified all Parquet values against the CSV. Compared each modeled daily field for Washoe and Clark in 2020 with the live CDC API. Tested one 50,000-row download page. A new full national source export was not retrieved.
+- **Deviations** · No change to the primary estimand or the prespecified sensitivity grid. The compact reproducibility archive intentionally omits most daily arrays. It retains all summary values for the national analysis.
+- **Assistance and review** · OpenAI Codex agents assisted with protocol drafting, code, testing, graphics and writing. These are computational checks. Independent scientific review, user testing and external replication have not been established.

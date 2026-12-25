@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.000
+Which county has higher modeled PM₂.₅? The answer can depend on how we summarize the year.
+
+00:00:06.000 --> 00:00:12.000
+In 2020, Washoe had the higher annual mean. Every day contributes to that average.
+
+00:00:12.000 --> 00:00:18.000
+Switch to the median day and Clark ranks higher. Both counties have all 366 days.
+
+00:00:18.000 --> 00:00:24.000
+The ten highest days account for 23.48% of Washoe’s annual sum, compared with 8.81% in Clark.
+
+00:00:24.000 --> 00:00:30.000
+The reversal holds with population weighting. Five counties drop out because data are missing.
+
+00:00:30.000 --> 00:00:36.000
+In 2021, the reversal disappears. This time Washoe also has the higher median.
+
+00:00:36.000 --> 00:00:42.000
+Across five years, 26.34% of the top tenth by mean left that group by median, on average.
+
+00:00:42.000 --> 00:00:48.000
+Explore all twelve combinations of cutoffs, coverage rules and daily estimates.
+
+00:00:48.000 --> 00:00:54.000
+In Washoe, monitors and the model share nine peak dates. They may also share inputs.
+
+00:00:54.000 --> 00:01:00.000
+Download the data and Python script to rebuild this figure, or copy a link to the same comparison.

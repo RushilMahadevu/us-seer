@@ -1,0 +1,2 @@
+# Only required for Study 2. Python 3.12+.
+numpy==2.5.1

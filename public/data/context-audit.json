@@ -1,0 +1,66 @@
+{
+  "contextRecords": 3222,
+  "mapRecords": 3231,
+  "onlyContext": [
+    "02063",
+    "02066",
+    "09110",
+    "09120",
+    "09130",
+    "09140",
+    "09150",
+    "09160",
+    "09170",
+    "09180",
+    "09190"
+  ],
+  "onlyMap": [
+    "02261",
+    "09001",
+    "09003",
+    "09005",
+    "09007",
+    "09009",
+    "09011",
+    "09013",
+    "09015",
+    "60010",
+    "60020",
+    "60050",
+    "66010",
+    "69085",
+    "69100",
+    "69110",
+    "69120",
+    "78010",
+    "78020",
+    "78030"
+  ],
+  "cityRows": 40257,
+  "citiesWithoutExposure": 810,
+  "mortality": {
+    "reported": 2753,
+    "unstable": 220,
+    "suppressed": 158,
+    "unavailable": 91
+  },
+  "coverage": {
+    "mortalityRate": 2973,
+    "copdPrev": 3144,
+    "asthmaPrev": 3144,
+    "smokingPrev": 3144,
+    "pctPoverty": 3222,
+    "pctUninsured": 3222,
+    "pctNoHS": 3222,
+    "rucc": 3222,
+    "mdRate": 3222
+  },
+  "interpretation": "Context data are independent of exposure rankings. No boundary remapping or imputation.",
+  "dates": {
+    "mortality": "2018–22 pooled crude J40–J47",
+    "PLACES": "2022 crude county, release 2024",
+    "ACS": "2018–22 five-year",
+    "RUCC": "2023",
+    "physicians": "2022 state-level all MDs"
+  }
+}

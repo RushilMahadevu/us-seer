@@ -1,0 +1,288 @@
+.validation {
+  --station: #ae4a12;
+  display: grid;
+  min-width: 0;
+  gap: 24px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+:global([data-theme="dark"]) .validation {
+  --station: #ffac76;
+}
+.monitors,
+.future {
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(16px, 2.4vw, 28px);
+  scroll-margin-top: 96px;
+}
+.heading,
+.links,
+.legend,
+.readout {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.heading {
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.selector {
+  display: inline-flex;
+  background: var(--bg);
+  border-radius: 9px;
+  padding: 3px;
+}
+.validation button {
+  border-radius: 7px;
+  cursor: pointer;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  min-height: 34px;
+  min-width: 34px;
+  padding: 6px;
+}
+.selector button {
+  font-size: 14px;
+  padding-inline: 14px;
+  font-weight: 600;
+}
+.selector button[aria-pressed="true"],
+.slider button {
+  color: var(--accent);
+  border-color: var(--line);
+  background: var(--paper);
+}
+.validation button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.validation button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.validation :is(a, button, input):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.validation .summary {
+  margin-top: 10px;
+}
+.summary strong {
+  color: var(--accent);
+}
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
+  gap: clamp(16px, 3vw, 44px);
+  margin-block: 26px;
+  align-items: center;
+}
+.graph {
+  min-width: 0;
+}
+.legend,
+.readout {
+  color: var(--muted);
+  font-size: 13px;
+  gap: 5px 14px;
+}
+.legend > :first-child {
+  margin-right: auto;
+}
+.model,
+.observed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.model {
+  color: var(--accent);
+}
+.observed {
+  color: var(--station);
+}
+.legend .model::before,
+.legend .observed::before {
+  content: "";
+  width: 18px;
+  border-top: 2px solid;
+}
+.legend .observed::before {
+  border-top-style: dashed;
+}
+.plot {
+  position: relative;
+  margin: 24px 10px 35px 36px;
+  height: clamp(145px, 16vw, 210px);
+  cursor: crosshair;
+}
+.plot svg,
+.grid,
+.months,
+.cursor {
+  position: absolute;
+  pointer-events: none;
+}
+.plot svg {
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.plot path {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+}
+.grid,
+.months {
+  width: 100%;
+  color: var(--muted);
+  font-size: 12px;
+}
+.grid {
+  border-top: 1px solid var(--line);
+}
+.grid span {
+  position: absolute;
+  right: calc(100% + 9px);
+  transform: translateY(-50%);
+}
+.months {
+  top: calc(100% + 8px);
+}
+.months span {
+  position: absolute;
+  transform: translateX(-25%);
+}
+.cursor {
+  top: 0;
+  bottom: 0;
+  border-left: 1px dotted var(--ink);
+}
+.cursor i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--paper);
+  transform: translate(-50%, -50%);
+}
+.slider {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.slider input {
+  accent-color: var(--accent);
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  cursor: pointer;
+}
+.readout {
+  margin-top: 12px;
+  color: var(--ink);
+}
+.readout small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+.table caption {
+  text-align: left;
+  font-weight: 650;
+  margin-bottom: 5px;
+  font-size: 16px;
+}
+.table :is(td, th) {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.table th {
+  text-align: left;
+  font-weight: 450;
+  color: var(--muted);
+}
+.table tbody td {
+  text-align: right;
+  font-weight: 600;
+  padding-left: 10px;
+}
+.table tfoot td {
+  font-size: 12px;
+  color: var(--muted);
+  border: none;
+}
+.validation .note,
+.future p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.links {
+  margin-top: 16px;
+}
+.validation a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.future {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.future p {
+  max-width: 92ch;
+}
+.label {
+  color: var(--muted);
+  font: 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+@media (max-width: 790px) {
+  .results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .selector button,
+  .slider button {
+    min-height: 40px;
+    min-width: 40px;
+  }
+  .table :is(td, th) {
+    padding-block: 8px;
+  }
+}
+@media (max-width: 520px) {
+  .legend > :first-child,
+  .readout small {
+    width: 100%;
+  }
+  .readout {
+    gap: 6px 10px;
+  }
+  .plot {
+    margin-left: 28px;
+  }
+}

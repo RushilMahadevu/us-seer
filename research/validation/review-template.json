@@ -1,0 +1,21 @@
+{
+  "protocol": "respiratory-v1",
+  "period": "2018-2022",
+  "outcome": "J40-J47",
+  "measure": "age-adjusted per 100000",
+  "standard": "2000 US",
+  "population": "all residents",
+  "county_file_sha256": "",
+  "reviewed_on": "",
+  "verified_for_local_analysis": false,
+  "source_records": {
+    "mortality": "",
+    "smoking": "",
+    "poverty": "",
+    "rucc": "",
+    "geography": "",
+    "suppression": "",
+    "permitted_use": ""
+  },
+  "spot_checked_fips": []
+}

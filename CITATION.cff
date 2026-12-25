@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite US-SEER and the federal source releases separately."
+title: "US-SEER: What does an annual average hide?"
+type: software
+authors:
+  - family-names: Mahadevu
+    given-names: Rushil
+version: 1.0.0-rc.1
+date-released: 2026-12-25
+repository-code: "https://github.com/RushilMahadevu/geospatial"

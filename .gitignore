@@ -41,7 +41,7 @@ yarn-error.log*
 next-env.d.ts
 
 # data pipeline
-data_pipeline/
+/data_pipeline/data/
 
 # Strategy & Planning Documents
 /paper_research/*
@@ -51,3 +51,12 @@ COLLEGE_APP_STRATEGY.md
 CAC_STRATEGY.md
 SCRIPT.md
 EARTH_PRIZE_SUBMISSION.md
+venv/
+__pycache__/
+*.pyc
+test-results/
+playwright-report/
+*.local
+/.taste-skill/
+.venv/
+rebuilt-figures/

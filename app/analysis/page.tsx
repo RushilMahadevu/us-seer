@@ -1,7 +1,10 @@
-"use client";
+import { Suspense } from "react";
+import Shell from "../study/Shell";
 
-import LabPage from "@/app/lab/page";
-
-export default function AnalysisPage() {
-  return <LabPage />;
+export default function Page() {
+  return (
+    <Suspense fallback={<main className="loading">Opening US-SEER…</main>}>
+      <Shell panel="lab" />
+    </Suspense>
+  );
 }

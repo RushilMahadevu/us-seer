@@ -3,3 +3,11 @@ data_pipeline/
 .next/
 node_modules/
 *.tsbuildinfo
+
+research/
+tests/
+scripts/
+venv/
+paper_research/
+test-results/
+playwright-report/

@@ -1,1 +1,8 @@
 *.psd filter=lfs diff=lfs merge=lfs -text
+
+# Preserve byte-for-byte reproducible hashes across platforms.
+public/study/** -text linguist-generated=true
+public/study/figures/*.svg -diff
+public/validation/** -text linguist-generated=true
+research/exposure/*.md text eol=lf
+research/validation/*.md text eol=lf

@@ -14,6 +14,10 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "venv/**",
     "data_pipeline/**",
+    "**/.cache/**",
+    "paper_research/**",
+    "test-results/**",
+    "playwright-report/**",
     "public/**",
   ]),
 ]);

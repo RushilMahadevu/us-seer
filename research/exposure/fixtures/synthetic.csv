@@ -1,0 +1,5 @@
+year,date,statefips,countyfips,pm25_max_pred,pm25_med_pred,pm25_mean_pred,pm25_pop_pred
+2020,01MAR2020,1,1,9,8,3,
+2020,29FEB2020,01,001,7,5,0,0
+2020,28FEB2020,1,1,5,4,2,4
+2020,01JAN2020,99,777,4,2,1,3

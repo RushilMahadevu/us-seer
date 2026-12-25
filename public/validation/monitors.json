@@ -1,0 +1,205 @@
+{
+  "version": "nv-monitor-v1",
+  "units": "µg/m³",
+  "rows": [
+    {
+      "year": 2018,
+      "fips": "32031",
+      "county": "Washoe",
+      "sites": 3,
+      "days": 365,
+      "modelMean": 7.588173,
+      "observedMean": 7.639021,
+      "bias": -0.050847,
+      "mae": 0.585575,
+      "peakOverlap": 10,
+      "peakCount": 10,
+      "figure": "/validation/32031-2018.svg"
+    },
+    {
+      "year": 2018,
+      "fips": "32003",
+      "county": "Clark",
+      "sites": 7,
+      "days": 365,
+      "modelMean": 7.07875,
+      "observedMean": 6.265284,
+      "bias": 0.813467,
+      "mae": 0.905528,
+      "peakOverlap": 10,
+      "peakCount": 10,
+      "figure": "/validation/32003-2018.svg"
+    },
+    {
+      "year": 2019,
+      "fips": "32031",
+      "county": "Washoe",
+      "sites": 4,
+      "days": 365,
+      "modelMean": 4.916321,
+      "observedMean": 4.678951,
+      "bias": 0.237369,
+      "mae": 0.559393,
+      "peakOverlap": 7,
+      "peakCount": 10,
+      "figure": "/validation/32031-2019.svg"
+    },
+    {
+      "year": 2019,
+      "fips": "32003",
+      "county": "Clark",
+      "sites": 7,
+      "days": 363,
+      "modelMean": 6.093404,
+      "observedMean": 5.192292,
+      "bias": 0.901112,
+      "mae": 0.915168,
+      "peakOverlap": 8,
+      "peakCount": 10,
+      "figure": "/validation/32003-2019.svg"
+    },
+    {
+      "year": 2020,
+      "fips": "32031",
+      "county": "Washoe",
+      "sites": 4,
+      "days": 366,
+      "modelMean": 9.887735,
+      "observedMean": 9.823761,
+      "bias": 0.063975,
+      "mae": 0.718438,
+      "peakOverlap": 9,
+      "peakCount": 10,
+      "figure": "/validation/32031-2020.svg"
+    },
+    {
+      "year": 2020,
+      "fips": "32003",
+      "county": "Clark",
+      "sites": 9,
+      "days": 366,
+      "modelMean": 7.738628,
+      "observedMean": 6.741793,
+      "bias": 0.996835,
+      "mae": 1.073858,
+      "peakOverlap": 8,
+      "peakCount": 10,
+      "figure": "/validation/32003-2020.svg"
+    },
+    {
+      "year": 2021,
+      "fips": "32031",
+      "county": "Washoe",
+      "sites": 4,
+      "days": 365,
+      "modelMean": 11.045075,
+      "observedMean": 11.763432,
+      "bias": -0.718357,
+      "mae": 1.09709,
+      "peakOverlap": 9,
+      "peakCount": 10,
+      "figure": "/validation/32031-2021.svg"
+    },
+    {
+      "year": 2021,
+      "fips": "32003",
+      "county": "Clark",
+      "sites": 11,
+      "days": 365,
+      "modelMean": 6.301312,
+      "observedMean": 6.076249,
+      "bias": 0.225063,
+      "mae": 0.3676,
+      "peakOverlap": 9,
+      "peakCount": 10,
+      "figure": "/validation/32003-2021.svg"
+    },
+    {
+      "year": 2022,
+      "fips": "32031",
+      "county": "Washoe",
+      "sites": 3,
+      "days": 365,
+      "modelMean": 7.400274,
+      "observedMean": 8.151849,
+      "bias": -0.751575,
+      "mae": 1.145256,
+      "peakOverlap": 9,
+      "peakCount": 10,
+      "figure": "/validation/32031-2022.svg"
+    },
+    {
+      "year": 2022,
+      "fips": "32003",
+      "county": "Clark",
+      "sites": 14,
+      "days": 365,
+      "modelMean": 6.177755,
+      "observedMean": 5.420027,
+      "bias": 0.757729,
+      "mae": 0.777664,
+      "peakOverlap": 10,
+      "peakCount": 10,
+      "figure": "/validation/32003-2022.svg"
+    }
+  ],
+  "epa": [
+    {
+      "year": 2018,
+      "url": "https://aqs.epa.gov/aqsweb/airdata/daily_88101_2018.zip",
+      "sha256": "a82e60b1bd486ebd23adacedd4f1822a41cda0985194b3a21898e135cdf468e5",
+      "audit": {
+        "supersededMethod": 2508,
+        "otherDuration": 6720,
+        "usedInstrumentDays": 3829,
+        "incompleteDay": 34,
+        "eventFilter": 2
+      }
+    },
+    {
+      "year": 2019,
+      "url": "https://aqs.epa.gov/aqsweb/airdata/daily_88101_2019.zip",
+      "sha256": "88b9b0b1bbd0c7545ffc07959a5ecbd4c6fbe951c67ea648cef70cafe956af53",
+      "audit": {
+        "supersededMethod": 2540,
+        "otherDuration": 6844,
+        "usedInstrumentDays": 3933,
+        "incompleteDay": 44
+      }
+    },
+    {
+      "year": 2020,
+      "url": "https://aqs.epa.gov/aqsweb/airdata/daily_88101_2020.zip",
+      "sha256": "18283fe4ffceb53e3091a7fa7de57a2d5b925ce3d56a08d3518021e00212a3ec",
+      "audit": {
+        "supersededMethod": 3372,
+        "otherDuration": 8505,
+        "usedInstrumentDays": 4795,
+        "incompleteDay": 29
+      }
+    },
+    {
+      "year": 2021,
+      "url": "https://aqs.epa.gov/aqsweb/airdata/daily_88101_2021.zip",
+      "sha256": "c3f876f8cd898c3bd921db45e1a2dd39c52ed7f5bb48e82a600066a434f6afd4",
+      "audit": {
+        "supersededMethod": 4983,
+        "otherDuration": 11789,
+        "usedInstrumentDays": 6388,
+        "incompleteDay": 41
+      }
+    },
+    {
+      "year": 2022,
+      "url": "https://aqs.epa.gov/aqsweb/airdata/daily_88101_2022.zip",
+      "sha256": "82f5035943a447f8edebf1f0b3f774e08b81a250a86295871a8574726d6b2f94",
+      "audit": {
+        "supersededMethod": 5639,
+        "otherDuration": 13103,
+        "usedInstrumentDays": 7016,
+        "incompleteDay": 40
+      }
+    }
+  ],
+  "cdc": "https://data.cdc.gov/resource/53mz-4zqd.json?%24where=year+IN+%28%272018%27%2C%272019%27%2C%272020%27%2C%272021%27%2C%272022%27%29+AND+statefips+%3D+%2732%27+AND+countyfips+IN+%28%2731%27%2C%273%27%2C%27031%27%2C%27003%27%29&%24limit=4000"
+}

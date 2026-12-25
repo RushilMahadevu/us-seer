@@ -1,0 +1,3 @@
+# Only needed for the optional Parquet mirror and publication graphics.
+matplotlib==3.11.1
+pyarrow==27.0.0
