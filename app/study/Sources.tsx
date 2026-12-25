@@ -105,7 +105,7 @@ export default function Sources() {
   const [copied, setCopied] = useState(false);
   async function cite() {
     const citation =
-      "Mahadevu, R. (2026). US-SEER: What does an annual average hide? (v1.0.0-rc.1) [Software]. https://github.com/RushilMahadevu/geospatial";
+      "Mahadevu, R. (2026). US-SEER: What does an annual average hide? (v1.0.0-rc.1) [Software]. https://github.com/RushilMahadevu/us-seer";
     try {
       await navigator.clipboard.writeText(citation);
       setCopied(true);

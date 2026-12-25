@@ -23,8 +23,8 @@ Prefer a smaller download? Extract [the study kit](public/study/reproduce.zip) a
 Use Node 22.12+ and npm. The release includes the derived study files and requires no environment variables.
 
 ```sh
-git clone https://github.com/RushilMahadevu/geospatial.git
-cd geospatial
+git clone https://github.com/RushilMahadevu/us-seer.git
+cd us-seer
 npm ci
 npm run dev
 ```
