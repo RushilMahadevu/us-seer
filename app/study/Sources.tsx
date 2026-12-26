@@ -1,3 +1,4 @@
+import Skeleton from "./Skeleton";
 import type { Release } from "./Lab";
 import { useData } from "./data";
 import { fmt, years } from "./core";
@@ -117,7 +118,7 @@ export default function Sources() {
 
   const { data, error } = useData<Release>("/study/release.json");
   if (error) return <p role="alert">{error}</p>;
-  if (!data) return <div className="loading">Loading release manifest…</div>;
+  if (!data) return <Skeleton kind="sources" />;
   const c = data.coverage;
   return (
     <div className="stack">

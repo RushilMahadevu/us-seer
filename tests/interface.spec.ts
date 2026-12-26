@@ -87,6 +87,10 @@ test("layer selection keeps the map in place and preserves the original county f
   ).toBeVisible();
   expect(await geometry.boundingBox()).toEqual(before);
   await page.keyboard.press("ArrowDown");
+  // Radix schedules keyboard focus on the next task. Confirm the target before Enter.
+  await expect(
+    page.getByRole("option", { name: "Median day", exact: true }),
+  ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/metric=median/);
   const outline = page.locator('[data-selected-fips="32031"]');

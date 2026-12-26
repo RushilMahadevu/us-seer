@@ -168,7 +168,6 @@ nav a,
 .pair,
 .lineup,
 .legend small,
-footer,
 .actions,
 .measure,
 .spark,
@@ -180,7 +179,7 @@ dl div,
   align-items: center;
 }
 .theme svg:first-child,
-[data-theme="dark"] .theme svg:last-child {
+[data-theme="dark"] .theme svg:last-of-type {
   display: none;
 }
 [data-theme="dark"] .theme svg:first-child {
@@ -378,23 +377,6 @@ summary {
   background: var(--bg);
   border-radius: 6px;
 }
-footer {
-  margin: 34px auto 0;
-  padding: 18px 0 30px;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 12px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  flex-wrap: wrap;
-}
-footer span:first-child {
-  font-weight: 650;
-}
-footer small {
-  font-family: var(--mono);
-  font-size: 11px;
-}
 .stack {
   display: grid;
   gap: 16px;
@@ -567,9 +549,7 @@ code {
 }
 .primary,
 .action,
-.tour,
 .popover > button,
-.watch,
 .menu-list :is(a, button),
 .active-content,
 .county-actions :is(a, button) {
@@ -598,43 +578,67 @@ code {
 .relative {
   position: relative;
 }
+html body[data-scroll-locked]:has(.sitehead),
+body:has(.sitehead) {
+  padding-top: 0;
+}
 .sitehead {
-  height: 56px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: var(--shadow-sm);
-  padding: 0 16px;
-  justify-content: space-between;
-  position: relative;
+  height: 58px;
+  padding: 0 22px;
+  margin: 0 -20px 16px;
+  gap: clamp(28px, 4vw, 72px);
+  position: sticky;
+  top: 0;
   z-index: 20;
-  margin-bottom: 16px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
 }
 .brand {
-  font-family: var(--mono);
-  gap: 10px;
+  gap: 8px;
   color: var(--ink);
-  font-size: 14px;
-  letter-spacing: -0.035em;
-  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.055em;
+  font-weight: 680;
   text-decoration: none;
+  min-height: 44px;
 }
-.brand > span,
-.tour,
+.brand svg,
+.views a[aria-current],
+.brand:hover {
+  color: var(--accent);
+}
+.views {
+  height: 100%;
+  gap: clamp(20px, 2.2vw, 40px);
+}
+.views a {
+  height: 100%;
+  gap: 8px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 540;
+  position: relative;
+}
+.views a:hover {
+  color: var(--ink);
+}
+.view-indicator {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  pointer-events: none;
+}
+:root:has(.sitehead) {
+  scroll-padding-top: 64px;
+}
 .measure,
 .explain {
   background: color-mix(in srgb, var(--primary) 9%, transparent);
   border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
   color: var(--accent);
-}
-.brand > span,
-.utilities > button,
-.utilities > .popover > button {
-  height: 32px;
-  min-width: 32px;
-  border-radius: 30px;
-  display: grid;
-  place-items: center;
 }
 .segments {
   display: flex;
@@ -642,14 +646,6 @@ code {
   padding: 3px;
   border-radius: 16px;
   gap: 3px;
-}
-nav.segments {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--line);
-  border-radius: 30px;
 }
 .segments > :is(button, a) {
   position: relative;
@@ -683,41 +679,33 @@ nav.segments {
   font-weight: inherit;
 }
 .utilities {
-  gap: 6px;
-  font-size: 12px;
+  margin-left: auto;
+  gap: 3px;
+  color: var(--muted);
 }
-.utilities .tour,
-.utilities .popover > button {
-  display: flex;
-  padding: 0 12px;
+.utilities > button,
+.utilities > .popover > button {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  justify-content: center;
+  align-items: center;
 }
-.utilities .settings > button,
-.mobile-menu > button {
-  background: var(--subtle);
-  border: 1px solid var(--line);
-}
-.settings svg,
-.watch,
 .menu-list svg {
   color: var(--accent);
 }
-.panel-toggle {
-  position: relative;
-  color: var(--muted);
-  margin-left: 10px;
+.sitehead .flyout {
+  width: min(264px, calc(100vw - 28px));
+  border-radius: 13px;
 }
-.panel-toggle:before {
-  content: "";
-  position: absolute;
-  left: -7px;
-  border-left: 1px solid var(--line);
-  height: 16px;
+.sitehead .menu-list :is(a, button) {
+  font-size: 14px;
+  min-height: 44px;
+  gap: 12px;
 }
-.theme {
-  color: var(--accent);
-}
-[data-theme="dark"] .theme {
-  color: #ffbf00;
+.sitehead .menu-list svg {
+  width: 18px;
+  height: 18px;
 }
 .utilities button:hover,
 .menu-list a:hover,
@@ -799,21 +787,12 @@ nav.segments {
   padding: 0;
   box-shadow: var(--shadow-xl);
 }
-.tour-dialog:has(video) {
-  width: min(940px, 95vw);
-}
 .tour-dialog > div {
   padding: 22px;
 }
 .tour-dialog::backdrop {
   background: #0009;
   backdrop-filter: blur(4px);
-}
-.tour-dialog video {
-  width: 100%;
-  max-height: 66dvh;
-  margin: 16px auto;
-  display: block;
 }
 .tour-step {
   padding: 26px 0;
@@ -910,17 +889,9 @@ nav.segments {
 .facts b {
   color: inherit;
 }
-footer {
-  padding-bottom: 50px;
-}
 @media (max-width: 950px) {
   .study-meta {
     display: none;
-  }
-  .utilities .tour {
-    font-size: 0;
-    gap: 0;
-    padding: 0 8px;
   }
   .result {
     grid-template-columns: 1fr;
@@ -931,11 +902,16 @@ footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 830px) {
-  .utilities .settings > button {
-    font-size: 0;
-    gap: 0;
-    padding: 0 8px;
+@media (min-width: 768px) and (max-width: 900px) {
+  .views {
+    gap: 18px;
+  }
+  .views a {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .sitehead {
+    gap: 24px;
   }
 }
 @media (max-width: 767px) {
@@ -944,12 +920,31 @@ footer {
     padding: 16px 14px;
   }
   .sitehead {
-    height: 50px;
-    padding: 0 12px;
-    margin-bottom: 14px;
+    height: 54px;
+    margin: 0 -14px 10px;
+    padding: 0 8px;
+    gap: clamp(5px, 2vw, 16px);
   }
-  .sitehead nav,
-  .utilities .tour,
+  .views {
+    flex: 1;
+    height: 100%;
+    max-width: 380px;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .views a {
+    font-size: 13px;
+    gap: 5px;
+    justify-content: center;
+    min-width: 44px;
+  }
+  .brand {
+    min-width: 44px;
+    justify-content: center;
+    font-size: 17px;
+    gap: 5px;
+  }
+  .utilities > .theme,
   .utilities .settings,
   .utilities .panel-toggle {
     display: none;
@@ -957,8 +952,14 @@ footer {
   .utilities .mobile-menu {
     display: block;
   }
-  .utilities .mobile-menu > button {
-    padding: 0;
+  .utilities > button,
+  .utilities > .popover > button {
+    width: 44px;
+    height: 44px;
+  }
+  .sitehead .flyout {
+    top: calc(100% + 6px);
+    max-height: calc(100dvh - 118px);
   }
   .flyout {
     max-height: calc(100dvh - 100px);
@@ -1136,10 +1137,6 @@ footer {
 .results button:hover {
   background: var(--subtle);
 }
-.utilities .settings > button {
-  padding: 0;
-  width: 32px;
-}
 .menu-list :is(a, button) {
   font-size: 12.5px;
   font-weight: 520;
@@ -1151,18 +1148,27 @@ footer {
 .menu-list :is(a, button):hover {
   background: var(--subtle);
 }
-.menu-list > div:nth-child(4) {
+.menu-list > div:last-child {
   border-top: 1px solid var(--line);
   margin-top: 5px;
   padding-top: 5px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .wrap {
-    animation: page-enter 0.18s ease-out;
+  .sitehead,
+  body:has(.sitehead),
+  .wrap .surface {
+    transition:
+      background-color 0.22s,
+      border-color 0.22s,
+      color 0.18s;
   }
-  @keyframes page-enter {
+  .wrap:not(:has(> [data-placeholder])),
+  .profile-scroll {
+    animation: content-in 0.16s ease-out;
+  }
+  @keyframes content-in {
     from {
-      opacity: 0.4;
+      opacity: 0.72;
     }
   }
 }
@@ -1175,8 +1181,7 @@ kbd,
 .loading,
 .toast,
 .bars button,
-.scroll table,
-footer small {
+.scroll table {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.025em;
@@ -1185,16 +1190,11 @@ footer small {
 .scroll td :is(a, button) {
   font-family: var(--sans);
 }
-nav.segments,
 .segments .active-content,
-.tour,
 .source-heading .action,
 .actions .primary {
   font-family: var(--mono);
   letter-spacing: -0.027em;
-}
-nav.segments .active-content {
-  font-size: 11.5px;
 }
 .segments .active-content svg,
 .menu-list svg,
@@ -1229,8 +1229,18 @@ a > svg {
     font-size: 10.5px;
   }
 }
-@media (min-width: 768px) and (max-width: 860px) {
-  nav.segments a {
-    padding-inline: 8px;
+@media (max-width: 520px) {
+  .sitehead .brand span {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .views a {
+    font-size: 12px;
+    min-width: 36px;
+  }
+  .sitehead {
+    padding-inline: 3px;
+    gap: 2px;
   }
 }

@@ -1,37 +1,89 @@
 import Link from "next/link";
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type ReactNode,
+} from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { CompassIcon } from "@phosphor-icons/react/dist/csr/Compass";
-import { DatabaseIcon } from "@phosphor-icons/react/dist/csr/Database";
 import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/csr/DownloadSimple";
 import { HeartbeatIcon } from "@phosphor-icons/react/dist/csr/Heartbeat";
-import { ListIcon } from "@phosphor-icons/react/dist/csr/List";
-import { MapTrifoldIcon } from "@phosphor-icons/react/dist/csr/MapTrifold";
 import { MoonIcon } from "@phosphor-icons/react/dist/csr/Moon";
-import { PlayCircleIcon } from "@phosphor-icons/react/dist/csr/PlayCircle";
 import { ScalesIcon } from "@phosphor-icons/react/dist/csr/Scales";
 import { ShareNetworkIcon } from "@phosphor-icons/react/dist/csr/ShareNetwork";
 import { SidebarIcon } from "@phosphor-icons/react/dist/csr/Sidebar";
 import { SidebarSimpleIcon } from "@phosphor-icons/react/dist/csr/SidebarSimple";
-import { StethoscopeIcon } from "@phosphor-icons/react/dist/csr/Stethoscope";
 import { SunIcon } from "@phosphor-icons/react/dist/csr/Sun";
 import { TextAaIcon } from "@phosphor-icons/react/dist/csr/TextAa";
 import { XIcon } from "@phosphor-icons/react/dist/csr/X";
-import { AnimatedBackground } from "../motion-primitives/animated-background";
 import { AnimatedGroup } from "../motion-primitives/animated-group";
 import { TransitionPanel } from "../motion-primitives/transition-panel";
 
 import { pathFor, defaults, type StudySpec, type Panel } from "./core";
 
 const links = [
-  ["map", "Map", MapTrifoldIcon],
-  ["compare", "Compare", ScalesIcon],
-  ["lab", "Lab", StethoscopeIcon],
-  ["sources", "Sources", DatabaseIcon],
+  ["map", "Map"],
+  ["compare", "Compare"],
+  ["lab", "Lab"],
+  ["sources", "Sources"],
 ] as const;
+
+// Each route mounts its own header. Keep only the tab names across that boundary
+// so the indicator can use the destination header's current responsive layout.
+let tabChange: { from: Panel; to: Panel } | undefined;
+
+function ResearchViews({ panel, spec }: { panel: Panel; spec: StudySpec }) {
+  const nav = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const change = tabChange;
+    tabChange = undefined;
+    if (
+      change?.to !== panel ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const from = nav.current?.querySelector<HTMLElement>(
+      `[data-view="${change.from}"]`,
+    );
+    const line = nav.current?.querySelector<HTMLElement>(".view-indicator");
+    if (!from || !line) return;
+    const start = from.getBoundingClientRect();
+    const end = line.getBoundingClientRect();
+    if (!end.width) return;
+    line.animate(
+      [
+        {
+          transform: `translateX(${start.left - end.left}px) scaleX(${start.width / end.width})`,
+        },
+        { transform: "none" },
+      ],
+      { duration: 180, easing: "cubic-bezier(.22,1,.36,1)" },
+    );
+  }, [panel]);
+  return (
+    <nav ref={nav} aria-label="Research views" className="views">
+      {links.map(([key, label]) => (
+        <Link
+          key={key}
+          data-view={key}
+          href={pathFor(key, spec)}
+          onNavigate={() => {
+            if (panel !== key) tabChange = { from: panel, to: key };
+          }}
+          aria-current={panel === key ? "page" : undefined}
+        >
+          {label}
+          {panel === key && <span className="view-indicator" aria-hidden />}
+        </Link>
+      ))}
+    </nav>
+  );
+}
 
 export function Popover({
   label,
@@ -141,43 +193,29 @@ function Tour({ close }: { close: () => void }) {
             <XIcon size={17} />
           </button>
         </div>
-        {step === 3 ? (
-          <video controls autoPlay muted playsInline src="/walkthrough.mp4">
-            <track
-              default
-              kind="captions"
-              src="/walkthrough.vtt"
-              srcLang="en"
-              label="English"
-            />
-          </video>
-        ) : (
-          <TransitionPanel
-            activeIndex={step}
-            variants={{
-              enter: { opacity: 0, x: 8 },
-              center: { opacity: 1, x: 0 },
-              exit: { opacity: 0, x: -8 },
-            }}
-            transition={{ duration: 0.18 }}
-          >
-            {steps.map(([title, text]) => (
-              <div className="tour-step" key={title}>
-                <h2>{title}</h2>
-                <p>{text}</p>
-              </div>
-            ))}
-          </TransitionPanel>
-        )}
+        <TransitionPanel
+          activeIndex={step}
+          variants={{
+            enter: { opacity: 0, x: 8 },
+            center: { opacity: 1, x: 0 },
+            exit: { opacity: 0, x: -8 },
+          }}
+          transition={{ duration: 0.18 }}
+        >
+          {steps.map(([title, text]) => (
+            <div className="tour-step" key={title}>
+              <h2>{title}</h2>
+              <p>{text}</p>
+            </div>
+          ))}
+        </TransitionPanel>
         <div className="lineup">
-          {step === 3 ? (
-            <button className="action" onClick={() => set(0)}>
-              Back to guide
+          {step > 0 ? (
+            <button className="action" onClick={() => set(step - 1)}>
+              Back
             </button>
           ) : (
-            <button className="watch" onClick={() => set(3)}>
-              <PlayCircleIcon weight="duotone" size={16} /> Watch 60s tour
-            </button>
+            <small>1 of {steps.length}</small>
           )}
           {step < 2 ? (
             <button className="primary" onClick={() => set(step + 1)}>
@@ -220,7 +258,6 @@ export default function Header({
   simplify: () => void;
 }) {
   const [tour, setTour] = useState(false);
-  const [highlight, setHighlight] = useState<Panel | null>(null);
   const menu = (
     <AnimatedGroup
       className="menu-list"
@@ -232,6 +269,9 @@ export default function Header({
         },
       }}
     >
+      <button data-close onClick={() => setTour(true)}>
+        <CompassIcon /> Tour
+      </button>
       <button data-close onClick={share}>
         <ShareNetworkIcon />
         Copy link
@@ -266,54 +306,12 @@ export default function Header({
   return (
     <>
       <header className="sitehead">
-        <Link className="brand" href="/map" aria-label="US-SEER home">
-          <span>
-            <HeartbeatIcon weight="duotone" size={18} />
-          </span>
-          US-SEER
+        <Link className="brand" href="/" aria-label="US-SEER home">
+          <HeartbeatIcon weight="duotone" size={30} />
+          <span>US-SEER</span>
         </Link>
-        <nav
-          aria-label="Research views"
-          className="segments"
-          onMouseLeave={() => setHighlight(null)}
-          onBlur={() => setHighlight(null)}
-        >
-          <AnimatedBackground value={highlight ?? panel}>
-            {links.map(([key, label, Icon]) => (
-              <Link
-                key={key}
-                data-id={key}
-                onMouseEnter={() => setHighlight(key)}
-                onFocus={() => setHighlight(key)}
-                prefetch={false}
-                href={pathFor(key, spec)}
-                aria-current={panel === key ? "page" : undefined}
-              >
-                <Icon
-                  size={15}
-                  weight={panel === key ? "duotone" : "regular"}
-                />
-                {label}
-              </Link>
-            ))}
-          </AnimatedBackground>
-        </nav>
+        <ResearchViews panel={panel} spec={spec} />
         <div className="utilities">
-          <button className="tour" onClick={() => setTour(true)}>
-            <CompassIcon weight="duotone" size={14} />
-            Tour
-          </button>
-          <Popover
-            label="More actions"
-            className="settings"
-            trigger={
-              <>
-                <DotsThreeIcon size={18} weight="bold" />
-              </>
-            }
-          >
-            {menu}
-          </Popover>
           {panel === "map" && (
             <button
               className="panel-toggle"
@@ -322,9 +320,9 @@ export default function Header({
               onClick={toggle}
             >
               {collapsed ? (
-                <SidebarSimpleIcon size={17} mirrored />
+                <SidebarSimpleIcon size={20} mirrored />
               ) : (
-                <SidebarIcon size={17} mirrored weight="duotone" />
+                <SidebarIcon size={20} mirrored weight="duotone" />
               )}
             </button>
           )}
@@ -332,29 +330,28 @@ export default function Header({
             className="theme"
             onClick={theme}
             aria-label="Toggle color theme"
+            title="Toggle color theme"
           >
-            <SunIcon weight="duotone" size={16} />
-            <MoonIcon weight="duotone" size={16} />
+            <SunIcon weight="duotone" size={20} />
+            <MoonIcon weight="duotone" size={20} />
           </button>
+          <Popover
+            label="More actions"
+            className="settings"
+            trigger={<DotsThreeIcon size={22} weight="bold" />}
+          >
+            {menu}
+          </Popover>
           <Popover
             label="Navigation"
             className="mobile-menu"
-            trigger={<ListIcon size={16} />}
+            trigger={<DotsThreeIcon size={22} weight="bold" />}
           >
             <div className="menu-list">
-              {links.map(([key, label, Icon]) => (
-                <Link
-                  key={key}
-                  href={pathFor(key, spec)}
-                  aria-current={panel === key ? "page" : undefined}
-                >
-                  <Icon weight={panel === key ? "duotone" : "regular"} />
-                  {label}
-                </Link>
-              ))}
-              <button data-close onClick={() => setTour(true)}>
-                <CompassIcon weight="duotone" />
-                Tour
+              <button data-close onClick={theme} className="theme">
+                <SunIcon />
+                <MoonIcon />
+                Toggle color theme
               </button>
             </div>
             {menu}

@@ -1,5 +1,6 @@
 "use client";
 
+import Skeleton from "./Skeleton";
 import { type PointerEvent, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
@@ -69,7 +70,7 @@ function PairedChart({
       </p>
     );
   }
-  if (!data) return <p role="status">Loading paired days…</p>;
+  if (!data) return <Skeleton kind="chart" />;
 
   const first = Date.UTC(row.year, 0, 1);
   const span = (Date.UTC(row.year, 11, 31) - first) / millis;
@@ -247,7 +248,7 @@ function MonitorComparison({ year }: { year: number }) {
       </p>
     );
   }
-  if (!row) return <p role="status">Loading Nevada monitors…</p>;
+  if (!row) return <Skeleton kind="chart" />;
   return (
     <>
       <div className={styles.heading}>

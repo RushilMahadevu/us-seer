@@ -1,3 +1,4 @@
+import Skeleton from "./Skeleton";
 import { useId, useMemo, useState } from "react";
 
 const date = new Intl.DateTimeFormat("en-US", {
@@ -27,7 +28,7 @@ export default function DailyTrace({
       .join(" ");
     return { peak: values.indexOf(maximum), points, maximum };
   }, [values]);
-  if (!values.length) return <p role="status">Loading daily estimates…</p>;
+  if (!values.length) return <Skeleton kind="chart" />;
   const index = inspected ?? peak;
   const day = date.format(Date.UTC(year, 0, index + 1));
   const value = values[index].toFixed(2);

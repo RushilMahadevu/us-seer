@@ -2,10 +2,13 @@
   display: none;
 }
 body:has(.wrap.map) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
   overflow: hidden;
 }
 .wrap.map {
-  height: calc(100dvh - 116px);
+  flex: 1;
   min-height: 0;
 }
 .atlas-grid {
@@ -626,9 +629,6 @@ body:has(.wrap.map) {
   }
 }
 @media (max-width: 767px) {
-  .wrap.map {
-    height: calc(100dvh - 96px);
-  }
   .profile,
   .resize {
     display: none;
@@ -659,7 +659,7 @@ body:has(.wrap.map) {
     position: absolute;
     bottom: 14px;
     left: 12px;
-    max-width: calc(100% - 148px);
+    max-width: calc(100% - 160px);
   }
   .sheet-button {
     display: flex;
@@ -762,7 +762,7 @@ body:has(.wrap.map) {
 .map-svg > g {
   transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.map-svg:active > g {
+.map-svg[data-gesturing] > g {
   transition: none;
 }
 @container (max-width:575px) and (min-height:420px) {
@@ -1038,6 +1038,9 @@ body:has(.wrap.map) {
   font-size: 10.5px;
 }
 @media (max-width: 380px) {
+  .sheet-button svg:first-child {
+    display: none;
+  }
   .county-tabs button {
     padding-inline: 3px;
   }
@@ -1048,6 +1051,9 @@ body:has(.wrap.map) {
   }
 }
 @container (max-width:339px) {
+  .timeline > button > svg:first-child {
+    display: none;
+  }
   .county-tabs button {
     padding-inline: 3px;
   }
@@ -1059,5 +1065,88 @@ body:has(.wrap.map) {
   }
   .metric-grid button {
     padding-inline: 9px;
+  }
+}
+
+/* Align the controls around the touch area on portrait phones. */
+@media (max-width: 767px) and (min-height: 501px) and (orientation: portrait) {
+  .mapcard .mapheads {
+    inset: 12px 12px auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .mapcard .search,
+  .mapcard .picker-layer {
+    width: 100%;
+    max-width: none;
+    height: 36px;
+    min-height: 36px;
+  }
+  .mapcard .zoom {
+    inset: 100px 12px auto;
+    padding: 1px;
+    flex-direction: row;
+    justify-content: space-evenly;
+    gap: 0;
+  }
+  .mapcard .zoom button {
+    width: 44px;
+    height: 40px;
+  }
+  .mapcard .zoom hr {
+    width: 1px;
+    height: 18px;
+    background: var(--line);
+    margin: 0;
+  }
+  .mapcard .mapsettings {
+    position: static;
+  }
+  .mapcard .mapsettings .flyout {
+    inset: calc(100% + 8px) 0 auto auto;
+    translate: none;
+    width: min(100%, 280px);
+    max-height: calc(100cqh - 164px);
+  }
+  .mapcard .legend {
+    left: 12px;
+    right: 12px;
+    bottom: 66px;
+    width: auto;
+  }
+  .mapcard .timeline,
+  .mapcard .return {
+    bottom: 12px;
+    right: 12px;
+  }
+  .mapcard .timeline > button {
+    height: 42px;
+  }
+  .sheet-title {
+    bottom: 12px;
+    right: 156px;
+    max-width: none;
+  }
+  .sheet-button {
+    min-height: 44px;
+    width: 100%;
+  }
+  .mapcard .map-svg {
+    overflow: visible;
+  }
+  .mapcard .map-stage {
+    top: 148px;
+    height: calc(100% - 280px);
+    left: 2%;
+    width: 96%;
+  }
+}
+@media (max-width: 767px) and (min-height: 501px) and (max-height: 570px) and (orientation: portrait) {
+  .mapcard .map-stage {
+    height: calc(100% - 260px);
+  }
+  .sheet-title {
+    right: 128px;
   }
 }

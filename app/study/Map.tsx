@@ -1,3 +1,4 @@
+import Skeleton from "./Skeleton";
 import {
   useMemo,
   useState,
@@ -7,7 +8,7 @@ import {
   useEffect,
 } from "react";
 import Link from "next/link";
-import {geometry, limits, ramps, type Shape} from "./geography";
+import { geometry, limits, ramps, type Shape } from "./geography";
 import { ArrowsLeftRightIcon } from "@phosphor-icons/react/dist/csr/ArrowsLeftRight";
 import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
 import { CaretUpIcon } from "@phosphor-icons/react/dist/csr/CaretUp";
@@ -280,6 +281,17 @@ type Props = StudyProps & {
   layer?: Layer;
   focus: { id: string; step: number };
 };
+// Reuse the projected paths when navigating back to the atlas.
+const projections = new WeakMap<Shape, ReturnType<typeof geometry>>();
+function projectedMap(shape: Shape) {
+  let cached = projections.get(shape);
+  if (!cached) {
+    cached = geometry(shape);
+    projections.set(shape, cached);
+  }
+  return cached;
+}
+
 const nation = { x: 480, y: 298, k: 1 };
 function bound(view: typeof nation) {
   const k = Math.max(1, Math.min(18, view.k));
@@ -289,6 +301,94 @@ function bound(view: typeof nation) {
     y: Math.max(298 / k, Math.min(596 - 298 / k, view.y)),
   };
 }
+type Contact = { clientX: number; clientY: number };
+
+function gesturePoints(contacts: Map<number, Contact>) {
+  const [a, b = a] = contacts.values();
+  return {
+    x: (a.clientX + b.clientX) / 2,
+    y: (a.clientY + b.clientY) / 2,
+    distance: Math.max(
+      1,
+      Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+    ),
+  };
+}
+
+function useMapGestures(
+  view: typeof nation,
+  camera: (next: typeof nation) => void,
+) {
+  const contacts = useRef(new Map<number, Contact>());
+  const start = useRef<{
+    points: ReturnType<typeof gesturePoints>;
+    view: typeof nation;
+    inverse: DOMMatrix;
+  } | null>(null);
+  const moved = useRef(false);
+  const latest = useRef(view);
+
+  // Rebase whenever a finger joins or leaves, including pinch to single-finger pan.
+  function rebase(svg: SVGSVGElement) {
+    svg.toggleAttribute("data-gesturing", contacts.current.size > 0);
+    const matrix = svg.getScreenCTM();
+    start.current =
+      contacts.current.size && matrix
+        ? {
+            points: gesturePoints(contacts.current),
+            view: latest.current,
+            inverse: matrix.inverse(),
+          }
+        : null;
+  }
+  function down(e: React.PointerEvent<SVGSVGElement>) {
+    if (e.button !== 0) return;
+    if (!contacts.current.size) {
+      latest.current = view;
+      moved.current = false;
+    } else moved.current = true;
+    contacts.current.set(e.pointerId, {
+      clientX: e.clientX,
+      clientY: e.clientY,
+    });
+    // Capture on the original shape so a stationary tap still clicks that county.
+    (e.target as Element).setPointerCapture(e.pointerId);
+    rebase(e.currentTarget);
+  }
+  function move(e: React.PointerEvent<SVGSVGElement>) {
+    const base = start.current;
+    if (!base || !contacts.current.has(e.pointerId)) return false;
+    contacts.current.set(e.pointerId, {
+      clientX: e.clientX,
+      clientY: e.clientY,
+    });
+    const now = gesturePoints(contacts.current);
+    const then = base.points;
+    if (!moved.current && Math.hypot(now.x - then.x, now.y - then.y) < 4)
+      return true;
+    moved.current = true;
+    const k = Math.min(
+      18,
+      Math.max(1, (base.view.k * now.distance) / then.distance),
+    );
+    const a = new DOMPoint(then.x, then.y).matrixTransform(base.inverse);
+    const b = new DOMPoint(now.x, now.y).matrixTransform(base.inverse);
+    latest.current = bound({
+      k,
+      x: base.view.x + (a.x - nation.x) / base.view.k - (b.x - nation.x) / k,
+      y: base.view.y + (a.y - nation.y) / base.view.k - (b.y - nation.y) / k,
+    });
+    camera(latest.current);
+    return true;
+  }
+  function end(e: React.PointerEvent<SVGSVGElement>) {
+    if (!contacts.current.delete(e.pointerId)) return;
+    if (e.type !== "pointerup") moved.current = true;
+    rebase(e.currentTarget);
+  }
+  return { down, move, end, moved };
+}
+
 function labelValue(v: number | undefined | null, layer: Layer) {
   return v == null
     ? "No data"
@@ -417,7 +517,7 @@ export default function MapView({
     layer || tab === "health" ? "/data/county_data.json" : undefined,
   );
   const geo = useMemo(
-    () => (source.data ? geometry(source.data) : undefined),
+    () => (source.data ? projectedMap(source.data) : undefined),
     [source.data],
   );
   const [manual, setManual] = useState({ step: 0, view: nation });
@@ -425,12 +525,6 @@ export default function MapView({
     id: string;
     x: number;
     y: number;
-  } | null>(null);
-  const drag = useRef<{
-    x: number;
-    y: number;
-    init: typeof nation;
-    moved: boolean;
   } | null>(null);
   const [table, setTable] = useState(false);
   const [filter, setFilter] = useState("");
@@ -446,6 +540,7 @@ export default function MapView({
     setManual({ step: focus.step, view: bound(view) });
     setHover(null);
   }
+  const gesture = useMapGestures(view, camera);
   const metric = spec.metric,
     peak = spec.peak;
   const colors = useMemo(() => {
@@ -535,8 +630,8 @@ export default function MapView({
         inert={sheet}
       >
         {loading && (
-          <div className="loading-layer" role="status">
-            Loading study data…
+          <div className="loading-layer">
+            <Skeleton kind="geography" />
           </div>
         )}
         <div className="mapheads">
@@ -640,41 +735,16 @@ export default function MapView({
                         y: view.y + (point.y - 298) * (1 / view.k - 1 / k),
                       });
                     }}
-                    onPointerDown={(e) => {
-                      drag.current = {
-                        x: e.clientX,
-                        y: e.clientY,
-                        init: view,
-                        moved: false,
-                      };
-                    }}
-                    onPointerCancel={() => {
-                      drag.current = null;
+                    onPointerDown={gesture.down}
+                    onPointerUp={gesture.end}
+                    onLostPointerCapture={gesture.end}
+                    onPointerCancel={(e) => {
+                      gesture.end(e);
                       setHover(null);
                     }}
                     onPointerMove={(e) => {
-                      const el = e.currentTarget,
-                        rect = el.getBoundingClientRect(),
-                        d = drag.current;
-                      if (d && e.buttons) {
-                        const scale = Math.min(
-                          rect.width / 960,
-                          rect.height / 596,
-                        );
-                        const dx = e.clientX - d.x,
-                          dy = e.clientY - d.y;
-                        if (Math.hypot(dx, dy) > 4) {
-                          d.moved = true;
-                          el.setPointerCapture(e.pointerId);
-                        }
-                        if (d.moved)
-                          camera({
-                            ...d.init,
-                            x: d.init.x - dx / scale / d.init.k,
-                            y: d.init.y - dy / scale / d.init.k,
-                          });
-                        return;
-                      }
+                      if (gesture.move(e)) return;
+                      const el = e.currentTarget;
                       const id = (e.target as SVGElement).dataset.fips;
                       const frame = el
                         .closest(".viewport")!
@@ -689,17 +759,10 @@ export default function MapView({
                           : null,
                       );
                     }}
-                    onPointerLeave={() => {
-                      setHover(null);
-                      if (!drag.current?.moved) drag.current = null;
-                    }}
+                    onPointerLeave={() => setHover(null)}
                     onClick={(e) => {
                       const id = (e.target as SVGElement).dataset.fips;
-                      if (id && !drag.current?.moved) select(id);
-                      drag.current = null;
-                    }}
-                    onPointerUp={() => {
-                      if (!drag.current?.moved) drag.current = null;
+                      if (id && !gesture.moved.current) select(id);
                     }}
                   >
                     <g
@@ -739,7 +802,7 @@ export default function MapView({
                   )}
                 </div>
               ) : (
-                <div className="loading">Drawing counties…</div>
+                !loading && <Skeleton kind="geography" />
               )}
 
               {tips && hover && (
@@ -1110,14 +1173,14 @@ export default function MapView({
                     </div>
                     <ContextList data={selectedContext} />
                   </>
-                ) : (
+                ) : context.error || context.data ? (
                   <p>
                     {context.error
                       ? "Context unavailable."
-                      : context.data
-                        ? "No matching geography."
-                        : "Loading…"}
+                      : "No matching geography."}
                   </p>
+                ) : (
+                  <Skeleton kind="county" />
                 )}
               </>
             ) : tab === "methods" ? (
@@ -1139,7 +1202,7 @@ export default function MapView({
                 </p>
               </>
             ) : loading ? (
-              <p role="status">Loading county data…</p>
+              <Skeleton kind="county" />
             ) : row ? (
               <>
                 <RankSummary row={row} spec={spec} n={n} />

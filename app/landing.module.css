@@ -1,0 +1,444 @@
+body:has(.home) {
+  padding: 0;
+  background: #141412;
+}
+.home {
+  --gold: #e0c18c;
+  --edge: 6vw;
+  background: #141412;
+  color: #f8f6ee;
+  isolation: isolate;
+}
+.home a {
+  text-decoration: none;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 500;
+}
+.head,
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  left: var(--edge);
+  right: var(--edge);
+}
+.head {
+  position: fixed;
+  top: 0;
+  height: 88px;
+  z-index: 5;
+  background: #141412e8;
+  left: 0;
+  right: 0;
+  padding: 0 var(--edge);
+}
+.head .logo {
+  font-size: 22px;
+  letter-spacing: -0.055em;
+  font-weight: 680;
+}
+.logo svg,
+.home strong,
+.screen h1 span,
+.screen h2 span,
+.label,
+.next svg,
+.bottom svg {
+  color: var(--gold);
+}
+.head nav {
+  display: flex;
+  gap: 36px;
+  color: #cfcfc6;
+  font-size: 14px;
+}
+.head .open {
+  border: 1px solid #e0c18c80;
+  color: var(--gold);
+  border-radius: 10px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+.home a:where(:not(.pin)):hover {
+  color: var(--gold);
+  transform: translateY(-2px);
+}
+.home .open:hover {
+  background: #e0c18c18;
+}
+.home a:where(:not(.pin)):active {
+  transform: translateY(1px);
+}
+.story {
+  position: relative;
+  overflow: clip;
+}
+.screen {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 110px var(--edge);
+  justify-content: space-between;
+  pointer-events: none;
+}
+.screen a {
+  pointer-events: auto;
+}
+.screen h1,
+.screen h2 {
+  font-size: clamp(66px, 7.5vw, 150px);
+  letter-spacing: -0.06em;
+  font-weight: 570;
+  line-height: 0.99;
+  margin: 26px 0;
+}
+.screen h2 {
+  font-size: clamp(56px, 6.4vw, 132px);
+}
+.screen p {
+  font-size: clamp(17px, 1.35vw, 23px);
+  max-width: min(33vw, 23em);
+  color: #bbbcb5;
+  line-height: 1.55;
+  letter-spacing: -0.018em;
+}
+.label,
+.bottom,
+.graph div {
+  font: 500 12px var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.home .cta,
+.home .next {
+  margin-top: 34px;
+  font-size: 16px;
+}
+.home .cta {
+  border-radius: 11px;
+  background: var(--gold);
+  color: #211d15;
+  padding: 0 23px;
+  min-height: 56px;
+  font-weight: 620;
+}
+.cta svg:last-child {
+  margin-left: 14px;
+}
+.home .cta:hover {
+  background: #f4d69f;
+  color: #141412;
+}
+.bottom {
+  position: absolute;
+  bottom: 4vh;
+  color: #c1beb5;
+  font-size: 11px;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.legend span {
+  width: 110px;
+  height: 6px;
+  background: linear-gradient(90deg, #946937, #efab53, #fffadc);
+  mask: radial-gradient(circle, #000 2px, transparent 3px) left/9px 6px;
+}
+.frame {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+  overflow: clip;
+  display: flex;
+  align-items: center;
+  background: radial-gradient(
+    ellipse 44% 41% at 73% 50%,
+    #bd803319,
+    transparent
+  );
+}
+.frame:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#e8d1940b 1px, transparent 1px),
+    linear-gradient(90deg, #e8d1940b 1px, transparent 1px);
+  background-size: 76px 76px;
+  mask-image: radial-gradient(ellipse 43% 46% at 74% 50%, black, transparent);
+}
+.world {
+  width: 58%;
+  margin-left: 41%;
+  position: relative;
+  transform-origin: 9.26% 45.46%;
+  transform: translateX(var(--pan, 0%)) scale(var(--zoom, 1));
+  will-change: transform;
+}
+.world img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.frame:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #141412 30%, transparent 45%),
+    linear-gradient(#141412, transparent 20%, transparent 80%, #141412);
+}
+.world .pin {
+  transition: none;
+  position: absolute;
+  transform: translate(-50%, -50%) scale(calc(1 / var(--zoom, 1)));
+  width: 44px;
+  height: 44px;
+  z-index: 1;
+}
+.pin:before,
+.pin:after {
+  position: absolute;
+  content: "";
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  background: #21160988;
+  border: 1px solid #fff3ce;
+  box-shadow: 0 0 22px #ffc164;
+}
+.pin:after {
+  width: 9px;
+  height: 9px;
+  background: white;
+}
+.pin span {
+  pointer-events: none;
+  position: absolute;
+  background: #161511f5;
+  white-space: nowrap;
+  bottom: 100%;
+  padding: 10px 15px;
+  border-radius: 8px;
+  color: white;
+  line-height: 1.6;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.pin:is(:hover, :focus-visible):before {
+  background: #784719;
+  box-shadow:
+    0 0 0 5px #ffce8655,
+    0 0 22px #ffc164;
+}
+.pin:first-of-type span {
+  left: 0;
+}
+.pin:hover span,
+.pin:focus-visible span,
+[data-close="true"] .pin:first-of-type span {
+  opacity: 1;
+}
+[data-zoomed="true"] .pin:not(:first-of-type) {
+  visibility: hidden;
+}
+.graph {
+  width: 51%;
+  margin: 0;
+}
+.graph div {
+  justify-content: space-between;
+  color: #ccc;
+}
+.graph span {
+  color: #ffc369;
+}
+.graph svg {
+  width: 100%;
+  fill: #bbb;
+  font: 18px var(--mono);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.home) {
+    scroll-behavior: smooth;
+  }
+  .intro,
+  .world img {
+    animation: enter 0.8s ease-out both;
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+}
+
+.mobileAtlas {
+  display: none;
+}
+@media (max-width: 850px), (max-aspect-ratio: 1/1), (max-height: 540px) {
+  .frame,
+  .head nav,
+  .legend {
+    display: none;
+  }
+  .head {
+    height: 64px;
+  }
+  .head .logo {
+    font-size: 19px;
+    gap: 6px;
+  }
+  .head .open {
+    padding: 0 13px;
+  }
+  .screen {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: max(80px, 10svh) var(--edge) 66px;
+    gap: clamp(18px, 4svh, 48px);
+  }
+  .screen > div:first-child,
+  .graph {
+    width: min(100%, 580px);
+  }
+  .screen h1,
+  .screen h2 {
+    font-size: clamp(38px, min(14vw, 8svh), 78px);
+    margin: clamp(10px, 1.8svh, 20px) 0;
+  }
+  .screen p {
+    max-width: 32em;
+    font-size: clamp(14px, 4vw, 18px);
+  }
+  .home .cta,
+  .home .next {
+    margin-top: clamp(10px, 2.5svh, 24px);
+    min-height: 48px;
+    font-size: 15px;
+  }
+  .label,
+  .bottom,
+  .graph div {
+    font-size: 10px;
+  }
+  .bottom {
+    bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  .mobileAtlas {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: min(100vw, 68svh, 680px);
+    aspect-ratio: 1.6;
+    overflow: clip;
+    pointer-events: auto;
+  }
+  .mobileAtlas .world {
+    width: 96%;
+    margin: 0;
+  }
+  .mobileAtlas .pin:nth-of-type(2) span {
+    right: 0;
+  }
+  .mobileAtlas[data-close="true"] .world {
+    --zoom: 2.5;
+    --pan: 38%;
+  }
+  .mobileAtlas[data-close="true"]:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(#141412, transparent 20%, transparent 80%, #141412),
+      linear-gradient(90deg, #141412, transparent 14%, transparent 86%, #141412);
+  }
+  .mobileAtlas[data-close="true"] .pin span {
+    left: auto;
+    bottom: 86%;
+  }
+  .graph svg {
+    font-size: 25px;
+  }
+  .graph div {
+    text-transform: none;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+}
+@media (max-height: 660px) and (orientation: portrait) {
+  .screen {
+    gap: 10px;
+    padding-top: 72px;
+    padding-bottom: 54px;
+  }
+  .mobileAtlas {
+    width: min(96vw, 53svh);
+  }
+  .screen h1,
+  .screen h2 {
+    font-size: 40px;
+    margin: 8px 0;
+  }
+  .home .next,
+  .home .cta {
+    margin-top: 8px;
+    min-height: 44px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .screen {
+    flex-direction: row;
+    justify-content: space-between;
+    padding-inline: 4vw;
+  }
+  .screen > div:first-child,
+  .graph,
+  .mobileAtlas {
+    width: 45vw;
+  }
+  .screen h1,
+  .screen h2 {
+    font-size: clamp(34px, 6vw, 50px);
+  }
+  .screen p {
+    font-size: 14px;
+  }
+  .mobileAtlas[data-close="true"] .pin span {
+    font-size: 11px;
+    padding: 5px;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .graph svg {
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    @keyframes draw {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+  }
+}

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { MotionConfig } from "motion/react";
 import { LayerPicker, Picker } from "./Picker";
-import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
+import Skeleton from "./Skeleton";
+import Footer from "./Footer";
 import { ArrowsLeftRightIcon } from "@phosphor-icons/react/dist/csr/ArrowsLeftRight";
 import { CalendarDotsIcon } from "@phosphor-icons/react/dist/csr/CalendarDots";
 import { DatabaseIcon } from "@phosphor-icons/react/dist/csr/Database";
@@ -30,16 +31,15 @@ import {
 import Search from "./Search";
 import MapView from "./Map";
 
-const Compare = dynamic(() => import("./Compare"), { loading: () => <Busy /> });
-const Lab = dynamic(() => import("./Lab"), { loading: () => <Busy /> });
-const Sources = dynamic(() => import("./Sources"), { loading: () => <Busy /> });
-function Busy() {
-  return (
-    <div className="loading" role="status">
-      Loading study data…
-    </div>
-  );
-}
+const Compare = dynamic(() => import("./Compare"), {
+  loading: () => <Skeleton kind="compare" />,
+});
+const Lab = dynamic(() => import("./Lab"), {
+  loading: () => <Skeleton kind="lab" />,
+});
+const Sources = dynamic(() => import("./Sources"), {
+  loading: () => <Skeleton kind="sources" />,
+});
 function ErrorView({ error }: { error: string }) {
   return (
     <main className="loading" role="alert">
@@ -426,7 +426,7 @@ function Workspace({
           </>
         )}
         {!names.data || (!table.data && panel !== "map") ? (
-          <Busy />
+          <Skeleton kind={panel} />
         ) : panel === "map" ? (
           <MapView
             loading={!table.data}
@@ -467,7 +467,7 @@ function Workspace({
           />
         ) : panel === "compare" ? (
           !a.data || !b.data ? (
-            <Busy />
+            <Skeleton kind={panel} />
           ) : (
             <Compare {...props} />
           )
@@ -477,18 +477,7 @@ function Workspace({
           <Sources />
         )}
       </main>
-      {panel !== "map" && (
-        <footer>
-          <span>
-            US-SEER <small> / {spec.version}</small>
-          </span>
-          <span>CDC Tracking · EPA Downscaler · Independent analysis</span>
-          <a href="/walkthrough.mp4">Watch the 60-second tour</a>
-          <Link href={pathFor("sources", spec)}>
-            Methods & data <ArrowUpRightIcon size={13} aria-hidden />
-          </Link>
-        </footer>
-      )}
+      {panel !== "map" && <Footer spec={spec} />}
     </MotionConfig>
   );
 }

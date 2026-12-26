@@ -1,3 +1,4 @@
+import Skeleton from "./Skeleton";
 import { AnimatedBackground } from "../motion-primitives/animated-background";
 import Link from "next/link";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
@@ -51,7 +52,7 @@ export default function Lab({
 }: StudyProps & { cutoff: number }) {
   const { data, error } = useData<Release>("/study/release.json");
   if (error) return <p role="alert">{error}</p>;
-  if (!data) return <div className="loading">Loading national estimates…</div>;
+  if (!data) return <Skeleton kind="lab" />;
   const run = data.sensitivities.find(
     (s) =>
       s.cohort === spec.cohort &&
