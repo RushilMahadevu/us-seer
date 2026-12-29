@@ -1,5 +1,9 @@
 # US-SEER · What does an annual average hide?
 
+[Explore the county map](https://us-seer.vercel.app/map) · [Download the study kit](https://us-seer.vercel.app/study/reproduce.zip)
+
+Select Washoe County in 2020 and switch from **Annual mean** to **Median day** to see how its rank changes.
+
 Washoe County, Nevada had a higher annual mean modeled PM₂.₅ than Clark County in 2020, but a lower median day. How often does the choice of statistic change which counties look most exposed?
 
 ![Daily modeled concentrations in Washoe and Clark counties on the same scale](public/study/figures/nevada.png)
@@ -29,7 +33,7 @@ npm ci
 npm run dev
 ```
 
-Open [the atlas](http://localhost:3000/map) or [the Nevada comparison](http://localhost:3000/compare?version=pm25-v1&a=32031&b=32003&year=2020&weight=county&metric=mean&peak=10&cohort=fixed&day=2020-09-13&tolerance=0.15&reduction=0). Select **Median day**, change the daily estimate to population weighted and try 2021. Use **Download ZIP** to reconstruct the comparison offline with `python3 reproduce.py`. Copying the link saves the date, counties, weighting, cohort, metric and assumptions. The separate peak-day exercise holds the original highest dates fixed. It is an arithmetic sensitivity analysis.
+Open [the hosted map](https://us-seer.vercel.app/map), [the local atlas](http://localhost:3000/map) or [the Nevada comparison](http://localhost:3000/compare?version=pm25-v1&a=32031&b=32003&year=2020&weight=county&metric=mean&peak=10&cohort=fixed&day=2020-09-13&tolerance=0.15&reduction=0). Select **Median day**, change the daily estimate to population weighted and try 2021. Use **Download ZIP** to reconstruct the comparison offline with `python3 reproduce.py`. Copying the link saves the date, counties, weighting, cohort, metric and assumptions. The separate peak-day exercise holds the original highest dates fixed. It is an arithmetic sensitivity analysis.
 
 Run `npx playwright install chromium` and `npm run branding` to regenerate the icons and social cards from the bundled 2020 county means and map geometry.
 
